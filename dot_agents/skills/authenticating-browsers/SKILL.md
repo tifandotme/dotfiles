@@ -1,6 +1,6 @@
 ---
 name: authenticating-browsers
-description: "Reuses site-scoped browser login seeds with agent-browser. Use for authenticated browsing on headless Linux, discovering available website logins, refreshing seeds from Helium on macOS, restoring saved sessions, or diagnosing Chrome's AppArmor sandbox."
+description: "Reuses site-scoped login seeds with agent-browser on Mac and Box. Use when a headless session needs sign-in, when refreshing a login from Helium for Agents, or when diagnosing Chrome's AppArmor sandbox on Box."
 ---
 
 # Authenticated browsing
@@ -8,8 +8,7 @@ description: "Reuses site-scoped browser login seeds with agent-browser. Use for
 Load the `agent-browser` skill and run `agent-browser skills get core` before
 browser commands. Use its task-scoped sessions and snapshot workflow.
 
-On the headless Linux VPS (hostname `box`), use managed headless Chrome. Use Helium
-for Agents on macOS when exporting fresh login seeds.
+Use managed headless Chrome on Mac and Box. Open Helium for Agents only for human sign-in or to export a fresh login seed.
 
 ## Discover available logins
 
@@ -20,14 +19,12 @@ ls -1 "$HOME/.config/agent-browser/auth/"
 ```
 
 Each `<hostname>.json` is a site-scoped login seed. Select the file matching the
-user's requested site. If no matching seed exists, ask for an export from macOS.
-A file's presence does not prove its login is still valid; verify authenticated
-access after importing it. Adding a seed needs no skill edit or site registry.
+user's requested site. Verify signed-in access after importing it. If the seed is missing or expired, use the Mac sign-in handoff below.
 
 ## Use a seed
 
 Set `HOST` to the selected filename without `.json`, and `URL` to the requested
-HTTPS URL on that host. Run from the task's worktree on `box`:
+HTTPS URL on that host. To start a new session, run from the task's worktree:
 
 ```bash
 export AGENT_BROWSER_SESSION="$(agent-browser session id --scope worktree --prefix "$HOST")"
@@ -48,38 +45,49 @@ state separately. Never save runtime state over the seed. State files contain
 session credentials; keep them out of logs, screenshots, and artifact directories.
 Read access to a seed does not authorize changes to the site's data.
 
-If the site returns to its login flow, ask for a fresh export from the Mac. After
-applying the new seed on `box`, start a new task session to import it.
+If the task's headless session is already open, keep its session name. Load the seed with `agent-browser --session "$SESSION" state load "$HOME/.config/agent-browser/auth/$HOST.json"`, reopen the protected URL in that session, and verify that the site is signed in.
 
-## Refresh the seed on macOS
+## Mac sign-in handoff
 
-Log in to the requested site in Helium for Agents. Export `HOST` as its hostname
-and `ORIGIN` as its canonical HTTPS origin, without a path or trailing slash.
-Run this from the Mac:
+On the Mac, run `mise run helium:run`, ask the user to sign in to the requested site in Helium for Agents, and wait for confirmation. Export `HOST` as the site's hostname and `ORIGIN` as its canonical HTTPS origin, without a path or trailing slash. To resume on the Mac, also export `SESSION` as the existing headless session name and `URL` as the protected page.
+
+For a Mac-only handoff, the export stays temporary. If the user requests a reusable seed, set `SAVE_SEED=1` in the environment before running the block. For a Box-only refresh, leave `SESSION` unset and set `SAVE_SEED=1`. Saving a seed does not authorize pushing or syncing it.
 
 ```bash
 bash <<'BASH'
 set -Eeuo pipefail
-: "${HOST:?Set HOST to the site's hostname}"
-: "${ORIGIN:?Set ORIGIN to the site's HTTPS origin}"
+: "${HOST:?Set HOST to the site hostname}"
+: "${ORIGIN:?Set ORIGIN to the site HTTPS origin}"
+if [[ ${SAVE_SEED:-0} != 1 || -n ${SESSION:-} ]]; then
+  : "${SESSION:?Set SESSION to the Mac headless session name}"
+  : "${URL:?Set URL to the protected page}"
+fi
 umask 077
 temporary_dir="$(mktemp -d)"
 trap 'rm -rf "$temporary_dir"' EXIT
 
-mise run helium:run
-agent-browser --session "$HOST-auth-export" --cdp http://127.0.0.1:9222 \
+export_session="$(agent-browser session id --scope worktree --prefix "$HOST-auth-export")"
+agent-browser --session "$export_session" --cdp http://127.0.0.1:9222 \
   state save "$temporary_dir/full.json"
+agent-browser --session "$export_session" close
 jq -e --arg host "$HOST" --arg origin "$ORIGIN" '{
   cookies: [.cookies[] | select(.domain == $host or .domain == ("." + $host))],
   origins: [.origins[] | select(.origin == $origin)]
 } | select((.cookies | length) > 0 or any(.origins[]; (.localStorage | length) > 0 or (.sessionStorage | length) > 0))' \
   "$temporary_dir/full.json" > "$temporary_dir/seed.json"
-install -d -m 700 "$HOME/.config/agent-browser/auth"
-install -m 600 "$temporary_dir/seed.json" "$HOME/.config/agent-browser/auth/$HOST.json"
-chezmoi add --encrypt "$HOME/.config/agent-browser/auth/$HOST.json"
-agent-browser --session "$HOST-auth-export" close
+if [[ ${SAVE_SEED:-0} == 1 ]]; then
+  install -d -m 700 "$HOME/.config/agent-browser/auth"
+  install -m 600 "$temporary_dir/seed.json" "$HOME/.config/agent-browser/auth/$HOST.json"
+  chezmoi add --encrypt "$HOME/.config/agent-browser/auth/$HOST.json"
+fi
+if [[ -n ${SESSION:-} ]]; then
+  agent-browser --session "$SESSION" state load "$temporary_dir/seed.json"
+  agent-browser --session "$SESSION" open "$URL"
+fi
 BASH
 ```
+
+Verify signed-in access before continuing. If the import reports skipped origins, check whether the site needs their web storage.
 
 Keep each site's seed separate. The full export is temporary; only that host's
 cookies and origin's web storage enter the seed. If a site needs parent-domain
@@ -88,7 +96,7 @@ cookies or SSO origins, verify the required scope before expanding the export.
 Chezmoi stores seeds under `dot_config/agent-browser/private_auth/` as
 `encrypted_private_<hostname>.json.age` and applies private plaintext copies on
 the Mac and `box`. After reviewing and syncing the encrypted source, run this on
-`box`:
+`box`, then start a fresh task session to import the seed:
 
 ```bash
 chezmoi apply --recursive --exclude scripts ~/.config/agent-browser/
