@@ -13,8 +13,6 @@ rex.unbind("alt+cmd+up", "pane.focus.up")
 rex.unbind("alt+cmd+down", "pane.focus.down")
 rex.unbind("cmd+]", "pane.focus_next")
 rex.unbind("cmd+[", "pane.focus_previous")
-rex.unbind("shift+cmd+n", "session.new")
-rex.unbind("alt+shift+cmd+n", "session.new.on_host")
 
 rex.bind("cmd+k", "client.palette.toggle")
 rex.bind("cmd+p", "session.switch")
