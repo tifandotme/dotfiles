@@ -1,8 +1,7 @@
 [Unit]
-Description=Prune old stopped containers, unused images, and Docker build cache
+Description=Prune unused images and Docker build cache
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/docker container prune -f --filter until=168h
 ExecStart=/usr/bin/docker image prune -a -f --filter until=168h
 ExecStart=/usr/bin/docker builder prune -f --reserved-space 2GB
