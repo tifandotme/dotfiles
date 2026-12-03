@@ -1,10 +1,10 @@
-import { realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { isAbsolute, join, sep } from "node:path";
+import { dirname, isAbsolute, join, sep } from "node:path";
 import type { PluginAPI } from "@ampcode/plugin";
 
 export const description =
-  "Rewrites shell commands with RTK and activates mise for work repositories.";
+  "Rewrites shell commands with RTK, activates mise for work repositories, and redirects manual brew, npm installs and npx.";
 
 const workRoot = join(homedir(), "projects", "work");
 
@@ -20,6 +20,33 @@ function isWorkDirectory(value: unknown): value is string {
   }
 }
 
+// Homebrew packages come from the chezmoi Brewfile; `brew bundle` stays allowed.
+export const manualBrew = /(?:^|[;&|(`"']|\$\()\s*(?:\w+=\S*\s+)*brew\s+(?:install|reinstall|upgrade|uninstall|remove|rm|tap)\b/;
+const manualBrewMessage =
+  "Don't run brew by hand. Add the package to ~/.local/share/chezmoi/dot_Brewfile.tmpl, " +
+  "then run `chezmoi apply ~/.Brewfile && brew bundle install --file ~/.Brewfile`.";
+
+// npm installs and npx give way to vp inside a project and to bun outside one.
+export const manualNpm = /(?:^|[;&|(`"']|\$\()\s*(?:\w+=\S*\s+)*(?:npm\s+(?:install|i|ci|add)\b|npx\s)/;
+
+// A command without workdir runs in the thread's workspace, not in the plugin's own cwd.
+function insideProject(workdir: unknown, workspace: string | null): boolean {
+  let directory = typeof workdir === "string" && isAbsolute(workdir) ? workdir : workspace;
+  if (!directory) return false;
+  for (;;) {
+    if (existsSync(join(directory, "package.json"))) return true;
+    const parent = dirname(directory);
+    if (parent === directory) return false;
+    directory = parent;
+  }
+}
+
+function manualNpmMessage(workdir: unknown, workspace: string | null): string {
+  return insideProject(workdir, workspace)
+    ? "This is a project: install with `vp install` or `vp add <pkg>`, and run package binaries with `vpx <bin>`."
+    : "Outside a project, run package binaries with `bunx <bin>` and install global CLIs with `bun add -g <pkg>`.";
+}
+
 function quoteForBash(value: string): string {
   return `'${value.replaceAll("'", "'\\''")}'`;
 }
@@ -30,6 +57,18 @@ export default function (amp: PluginAPI) {
   amp.on("tool.call", async (event, ctx) => {
     const shell = amp.helpers.shellCommandFromToolCall(event);
     const command = event.input.command;
+
+    if (shell && manualBrew.test(shell.command)) {
+      return { action: "reject-and-continue", message: manualBrewMessage };
+    }
+    if (shell && manualNpm.test(shell.command)) {
+      const root = amp.system.workspaceRoot;
+      const workspace = root ? amp.helpers.filePathFromURI(root) : null;
+      return {
+        action: "reject-and-continue",
+        message: manualNpmMessage(event.input.workdir, workspace),
+      };
+    }
 
     if (
       !shell ||
