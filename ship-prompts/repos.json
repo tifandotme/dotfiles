@@ -25,7 +25,7 @@
       "project": "tifan-hadl/haul",
       "stack": "`gh stack`",
       "conventionalTitle": true,
-      "strict": false,
+      "strict": true,
       "steps": ["commit", "push", "feedback", "update", "approval", "merge", "stop", "post"],
       "post": {
         "leave": "deploys, workflow dispatches, and EAS builds or updates",
@@ -39,6 +39,7 @@
       "steps": [
         "commit",
         "push",
+        { "text": "`normalize-wmill-metadata` may push a `fix: normalize windmill metadata` commit to the PR branch. Pull it before your next push." },
         "feedback",
         "update",
         "approval",
@@ -48,14 +49,15 @@
         "post"
       ],
       "post": {
-        "leave": "deploys, workflow dispatches, and Windmill jobs such as dbt refreshes",
-        "note": "The merge triggers the staging deploy."
+        "leave": "deploys, workflow dispatches, migrations, and Windmill jobs such as dbt refreshes",
+        "note": "The merge triggers the staging deploy.",
+        "then": ", such as applying a new migration from `migrations/`, dispatching `Deploy Windmill` after a `.windmill-version` bump, and `deploy-prod` (`plan`, then `apply`) for production"
       }
     },
     {
       "repo": "hadl-labs/aquasense-app",
       "project": "tifan-hadl/aquasense-app",
-      "pushNotes": "Labels set the release version: add `patch` for a fix, no label for a feature (minor), and ask me before adding `major`.",
+      "pushNotes": "Labels set the release version: add `patch` for a fix, no label for a feature (minor), and ask me before adding `major`. `release-on-merge.yml` builds the changelog entry from the PR body, so keep the template's headings: put the pr skill's body under `## Description` and the Linear issue URL under `## Related Card(s)`.",
       "strict": false,
       "steps": ["commit", "push", "feedback", "update", "approval", "merge", "stop", "post"],
       "post": {
@@ -85,7 +87,7 @@
         "commit",
         "push",
         "feedback",
-        { "text": "Read every plan on the head commit (Staging, Prod, BetterStack, PostHog) and check that each changes only what the PR intends." },
+        { "text": "Read every plan on the head commit (Staging, Prod, BetterStack, PostHog) and check that each changes only what the PR intends. Only PostHog plans a PR based on another branch; a stacked PR gets its Staging, Prod, and BetterStack plans once it targets `main`, so read them then." },
         { "text": "Keep the branch *current*: free of conflicts with `main` (or its stack parent), and not behind it right before merging, so the plans run against current `main`. Update with `gh pr update-branch` or by merging `origin/main` into the branch and pushing. Resolve mechanical conflicts yourself, then read the new plans again." },
         "approval",
         "merge",
@@ -97,6 +99,38 @@
         "leave": "`terraform apply`, workflow dispatches, and console changes",
         "report": ["the PR URL", "merge commit", "final check status", "apply results"],
         "then": ", such as a local plan and apply of `environments/github`, which has no CI apply"
+      }
+    },
+    {
+      "repo": "hadl-labs/aquasense-service",
+      "project": "tifan-hadl/aquasense-service",
+      "strict": true,
+      "steps": [
+        "commit",
+        "push",
+        { "text": "The `tidy` job may push a `chore: go mod tidy` commit to the PR branch. Pull it before your next push." },
+        "feedback",
+        "update",
+        "approval",
+        "merge",
+        "stop",
+        "post"
+      ],
+      "post": {
+        "leave": "releases, deploys, restarts, workflow dispatches, and Secret Manager edits",
+        "note": "The merge runs `Staging: Build & Deploy` for each binary (api, worker) whose sources changed; report that run.",
+        "then": ": `version.release` and then `deploy.production` with the new tag for each component to release, and for a config change, the Secret Manager edit and the `Restart` workflow"
+      }
+    },
+    {
+      "repo": "hadl-labs/observability",
+      "project": "tifan-hadl/observability",
+      "strict": false,
+      "steps": ["commit", "push", "feedback", "update", "approval", "merge", "stop", "post"],
+      "post": {
+        "leave": "deploys and workflow dispatches",
+        "note": "A merge that touches `dashboards/**` pushes the dashboards to Grafana through `dashboards-deploy`; report that run.",
+        "then": ", such as `stack-deploy` when the PR changes `stack/`, or `alloy-deploy` for each host whose Alloy config changed"
       }
     }
   ]
