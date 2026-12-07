@@ -84,14 +84,14 @@ if command -v bun &>/dev/null; then
 		fi
 
 		normalized_pkg=$(normalize_bun_pkg "$pkg")
-		if ! printf '%s\n' "$installed_packages" | grep -qxF "$normalized_pkg"; then
+		if ! grep -qxF "$normalized_pkg" <<<"$installed_packages"; then
 			echo "Installing bun global package: $pkg"
 			bun add -g "$pkg"
 		fi
 	done
 
 	while IFS= read -r pkg; do
-		if [[ -n "$pkg" ]] && ! printf '%s\n' "${desired_bun_package_names[@]}" | grep -qxF "$pkg"; then
+		if [[ -n "$pkg" ]] && ! grep -qxF "$pkg" <<<"$(printf '%s\n' "${desired_bun_package_names[@]}")"; then
 			echo "Removing unwanted bun global package: $pkg"
 			bun remove -g "$pkg"
 		fi

@@ -11,7 +11,7 @@ if command -v uv &>/dev/null; then
 	installed_tools=$(uv tool list 2>/dev/null | grep -E '^\w' | awk '{print $1}' | sort || true)
 
 	for tool in "${desired_uv_tools[@]}"; do
-		if ! echo "$installed_tools" | grep -qx "$tool"; then
+		if ! grep -qx "$tool" <<<"$installed_tools"; then
 			echo "Installing uv tool: $tool"
 			uv tool install "$tool"
 		fi
