@@ -277,18 +277,6 @@ sketchybar --add bracket claude_hadl_usage claude_hadl_session claude_hadl_weekl
 #   script="$PLUGIN_DIR/vpn.sh" \
 #   --subscribe vpn wifi_change front_app_switched
 
-sketchybar --add item openusage_spacer right \
-	--set openusage_spacer \
-	drawing=off \
-	background.drawing=off \
-	icon.drawing=off \
-	label.drawing=off \
-	padding_left=0 \
-	padding_right=0 \
-	width=5 \
-	script="$PLUGIN_DIR/usage_privacy.sh show" \
-	--subscribe openusage_spacer usage_privacy_changed
-
 sketchybar --add item linear_notifications right \
 	--set linear_notifications \
 	update_freq=60 \

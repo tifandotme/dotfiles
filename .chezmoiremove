@@ -4,6 +4,7 @@
 .agents/skills/chezmoi/hadl-db-creds
 .config/sketchybar/plugins/claude_hadl.sh
 .config/sketchybar/plugins/openusage.sh
+Library/LaunchAgents/com.tifan.openusage.plist
 .agents/skills/cleaning-up-worktrees
 .config/claude/skills/cleaning-up-worktrees
 .config/claude-hadl/skills/cleaning-up-worktrees
