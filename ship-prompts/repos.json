@@ -21,6 +21,11 @@
       "file": "ship-prompts/resume.md"
     },
     {
+      "repo": "tifandotme/tailscale-policy",
+      "project": "tifan/tailscale-policy",
+      "file": "ship-prompts/tailscale-policy.md"
+    },
+    {
       "repo": "hadl-labs/haul",
       "project": "tifan-hadl/haul",
       "stack": "`gh stack`",
