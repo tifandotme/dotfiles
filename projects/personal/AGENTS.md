@@ -8,3 +8,7 @@
 - Before running `gcloud`, check that `CLOUDSDK_ACTIVE_CONFIG_NAME` is `personal`. If it is unset or different, prefix the command with `CLOUDSDK_ACTIVE_CONFIG_NAME=personal`.
 - Before a consequential operation, verify the selected account and project. Do not change the shared default with `gcloud config configurations activate`.
 - If credentials are missing, run `mise -C ~/projects/personal run gcloud-login`.
+
+## Design
+
+- Real design files use OpenPencil (desktop app and `openpencil-mcp`). It runs only on the MacBook. Do not attempt OpenPencil work on `box` or in a Linux or cloud sandbox. Hand it to a session on the MacBook, or ask the user if none is reachable.

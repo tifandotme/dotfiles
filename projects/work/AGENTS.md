@@ -35,3 +35,7 @@ Hadl.ai builds AI products and expert-labelled data for aquaculture and other ph
 ## Amp links
 
 - PRs, Linear issues/documents, Slack messages must not mention or include Amp artifacts, thread URLs, or other `ampcode.com` links. The team cannot open them; the user is the only active Amp user.
+
+## Figma
+
+- Real design files use Figma. Before any Figma MCP work (reading, writing or importing a design), read the Linear document "Figma for agents" (https://linear.app/hadl/document/figma-for-agents-cb45a8edd299). Work in the Hadl Team plan only.
