@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Render ship prompts into the notes vault; --push also sets each Amp project's Custom Ship prompt"
-#USAGE flag "--push" help="Set the Custom Ship prompt on each project in repos.json that the active Amp account owns; run once per account"
+#USAGE flag "--push" help="Set the Custom Ship prompt on each project in repos.json, on the personal and work Amp accounts"
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -10,35 +10,40 @@ echo "Wrote $note"
 
 [[ ${usage_push:-false} == true ]] || exit 0
 
-# AMP_API_KEY depends on mise hooks and ~/.secrets, so ask Amp which account is active.
-projects=$(amp projects list | awk 'NR > 1 { print $1 }')
-account=$(cut -d/ -f1 <<<"$projects" | sort -u | paste -sd, -)
-echo "Amp account namespaces: ${account:-none}"
-
-push=()
-i=0
-while IFS=$'\t' read -r repo project; do
-	if [[ -z $project ]]; then
-		echo "Skip $repo: no Amp project in repos.json"
-	elif grep -qxF "$project" <<<"$projects"; then
-		push+=("$i:$project")
-	else
-		echo "Skip $repo: $project is not in this account"
-	fi
-	i=$((i + 1))
-done < <(jq -r '.repos[] | [.repo, .project // ""] | @tsv' ship-prompts/repos.json)
-
-if ((${#push[@]} == 0)); then
-	echo "Nothing to push for this account" >&2
-	exit 1
-fi
+# Each account's AMP_API_KEY comes from mise in its projects directory, as in agents:start.
+# `mise run` drops env set by a directory config it does not run in, so the caller's shell
+# cannot choose the account.
+amp_as() { mise -C "$HOME/projects/$1" exec -- amp "${@:2}"; }
 
 prompt=$(mktemp)
 trap 'rm -f "$prompt"' EXIT
-for entry in "${push[@]}"; do
-	index=${entry%%:*}
-	project=${entry#*:}
-	chezmoi execute-template "{{ includeTemplate \"ship-prompts/prompt.md.tmpl\" (index (include \"ship-prompts/repos.json\" | fromJson).repos $index) | trim }}" >"$prompt"
-	amp projects update "$project" --ship-behavior custom --custom-ship-prompt-file "$prompt" >/dev/null
-	echo "Pushed $project ($(wc -l <"$prompt" | tr -d ' ') lines, $(git hash-object "$prompt" | cut -c1-8))"
+pushed=()
+for account in personal work; do
+	if [[ ! -d $HOME/projects/$account ]]; then
+		echo "Skip $account account: no ~/projects/$account"
+		continue
+	fi
+	projects=$(amp_as "$account" projects list | awk 'NR > 1 { print $1 }')
+	echo "$account account namespaces: $(cut -d/ -f1 <<<"$projects" | sort -u | paste -sd, -)"
+	i=0
+	while IFS=$'\t' read -r repo project; do
+		if [[ -n $project ]] && grep -qxF "$project" <<<"$projects"; then
+			chezmoi execute-template "{{ includeTemplate \"ship-prompts/prompt.md.tmpl\" (index (include \"ship-prompts/repos.json\" | fromJson).repos $i) | trim }}" >"$prompt"
+			amp_as "$account" projects update "$project" --ship-behavior custom --custom-ship-prompt-file "$prompt" >/dev/null
+			echo "Pushed $project ($(wc -l <"$prompt" | tr -d ' ') lines, $(git hash-object "$prompt" | cut -c1-8))"
+			pushed+=("$project")
+		fi
+		i=$((i + 1))
+	done < <(jq -r '.repos[] | [.repo, .project // ""] | @tsv' ship-prompts/repos.json)
 done
+
+missed=0
+while IFS=$'\t' read -r repo project; do
+	if [[ -z $project ]]; then
+		echo "Skip $repo: no Amp project in repos.json"
+	elif ! grep -qxF "$project" <<<"$(printf '%s\n' "${pushed[@]}")"; then
+		echo "Not pushed: $project ($repo) is in neither account" >&2
+		missed=1
+	fi
+done < <(jq -r '.repos[] | [.repo, .project // ""] | @tsv' ship-prompts/repos.json)
+exit "$missed"
