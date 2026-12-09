@@ -7,13 +7,24 @@ if command -v uv &>/dev/null; then
 	desired_uv_tools=(
 		"ruff"
 	)
+	# {{ if eq .chezmoi.os "darwin" -}}
+	desired_uv_tools+=("claude-artifact-cli")
+	# {{- end }}
+
+	# Pinned because the tool calls a private Anthropic API that can change.
+	uv_tool_spec() {
+		case "$1" in
+		claude-artifact-cli) echo "claude-artifact-cli==0.4.0" ;;
+		*) echo "$1" ;;
+		esac
+	}
 
 	installed_tools=$(uv tool list 2>/dev/null | grep -E '^\w' | awk '{print $1}' | sort || true)
 
 	for tool in "${desired_uv_tools[@]}"; do
 		if ! grep -qx "$tool" <<<"$installed_tools"; then
 			echo "Installing uv tool: $tool"
-			uv tool install "$tool"
+			uv tool install "$(uv_tool_spec "$tool")"
 		fi
 	done
 

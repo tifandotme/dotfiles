@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+#MISE description="Publish a claude.ai artifact with the current directory's Claude account"
+#MISE dir="{{cwd}}"
+#MISE raw=true
+#MISE quiet=true
+#USAGE arg "[artifact_args]" var=#true help="claude-artifact arguments, such as: publish report.html --favicon 📊"
+set +x
+set -Eeuo pipefail
+
+fail() {
+	printf 'error: %s\n' "$*" >&2
+	exit 1
+}
+
+for cmd in claude claude-artifact jq security shasum; do
+	command -v "$cmd" >/dev/null 2>&1 || fail "missing dependency: $cmd"
+done
+
+# Claude Code keys its Keychain item to the exact CLAUDE_CONFIG_DIR string.
+config_dir="${CLAUDE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/claude}"
+service="Claude Code-credentials-$(printf %s "$config_dir" | shasum -a 256 | cut -c1-8)"
+
+read_oauth() {
+	security find-generic-password -s "$service" -w 2>/dev/null | jq -c '.claudeAiOauth // empty'
+}
+
+# `claude auth status` does not renew an expired access token; a launch does.
+oauth=$(read_oauth || true)
+if [[ -n $oauth ]] && jq -e '.expiresAt <= (now * 1000)' <<<"$oauth" >/dev/null; then
+	printf 'Access token expired; refreshing through Claude Code.\n' >&2
+	CLAUDE_CONFIG_DIR="$config_dir" claude -p ok >/dev/null 2>&1 || true
+	oauth=$(read_oauth || true)
+fi
+[[ -n $oauth ]] || fail "no Claude login for $config_dir. Run: CLAUDE_CONFIG_DIR=$config_dir claude auth login"
+jq -e '.expiresAt > (now * 1000)' <<<"$oauth" >/dev/null ||
+	fail "login for $config_dir expired and could not refresh. Run: CLAUDE_CONFIG_DIR=$config_dir claude auth login"
+
+status=$(CLAUDE_CONFIG_DIR="$config_dir" claude auth status)
+printf 'Publishing as %s (%s)\n' "$(jq -r '.email' <<<"$status")" "$(jq -r '.orgName // "personal"' <<<"$status")" >&2
+
+token=$(jq -r '.accessToken' <<<"$oauth")
+exec claude-artifact "$@" --token "$token"
