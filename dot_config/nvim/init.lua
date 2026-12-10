@@ -388,6 +388,7 @@ style_miniclue_next_key()
 local mdkite = require("mdkite")
 mdkite.setup({
   default_theme = is_dark and "dark" or "light",
+  mermaid_renderer = "rust",
 })
 
 local function refresh_theme()
@@ -401,6 +402,7 @@ local function refresh_theme()
   style_trailspace()
   mdkite.setup({
     default_theme = is_dark and "dark" or "light",
+    mermaid_renderer = "rust",
   })
   style_tabline()
   if minmap then
