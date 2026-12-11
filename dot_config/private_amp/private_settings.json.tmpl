@@ -54,6 +54,10 @@
       "args": ["{{ .chezmoi.homeDir }}/.local/share/bun/bin/openpencil-mcp"]
     },
     {{ end -}}
+    "x": {
+      "command": "{{ if eq .chezmoi.os "darwin" }}{{ .chezmoi.homeDir }}/.local/share/mise/shims/x{{ else }}x{{ end }}",
+      "args": ["mcp"]
+    },
     "mcpvault": {
       "command": "{{ if eq .chezmoi.os "darwin" }}{{ .chezmoi.homeDir }}/.local/share/mise/shims/bunx{{ else }}bunx{{ end }}",
       "args": [

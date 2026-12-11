@@ -59,8 +59,10 @@ prune_mcps() {
 
 # {{ if eq .chezmoi.os "darwin" -}}
 bunx_shim="$HOME/.local/share/mise/shims/bunx"
+x_shim="$HOME/.local/share/mise/shims/x"
 # {{ else -}}
 bunx_shim=bunx
+x_shim=x
 # {{ end -}}
 vault_path="$HOME/projects/personal/notes"
 
@@ -80,6 +82,12 @@ for config_dir in "${XDG_CONFIG_HOME:-$HOME/.config}/claude" "${XDG_CONFIG_HOME:
 			'{type: "stdio", command: $command, args: ["@bitbonsai/mcpvault@latest", $vault]}')"
 	else
 		warn 'cannot add Claude MCP server mcpvault; bunx is not installed'
+	fi
+
+	if x_bin="$(command -v "$x_shim")"; then
+		add_mcp x "$(jq -n --arg command "$x_bin" '{type: "stdio", command: $command, args: ["mcp"]}')"
+	else
+		warn 'cannot add Claude MCP server x; x is not installed'
 	fi
 
 	prune_mcps
