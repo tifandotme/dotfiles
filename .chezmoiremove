@@ -45,3 +45,6 @@ projects/work/.gitconfig
 .local/share/tolaria-mcp
 .agents/skills/journaling
 Library/Application Support/com.tolaria.app
+.local/bin/bird
+.config/mise/tasks/bird
+Library/LaunchAgents/com.tifan.bird-refresh.plist

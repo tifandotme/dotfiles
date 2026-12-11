@@ -40,7 +40,6 @@
 
 ## Browser, web, and cloud tools
 
-- X/Twitter: use `bird` instead of browser automation.
 - Browser use: load `agent-browser` first. For websites, use a task-scoped session with its managed headless browser. Use `agent-browser doctor` for launch failures. For Electron, follow the project `AGENTS.md` and its project-specific CDP port.
 - Authenticated browsing: follow `authenticating-browsers` when a site requires sign-in or when diagnosing Chrome's sandbox on Box. Keep login seeds and runtime credentials out of logs and review artifacts.
 {{ if eq .chezmoi.os "darwin" -}}
