@@ -1,4 +1,0 @@
----
-name: worker
-disable-model-invocation: true
----

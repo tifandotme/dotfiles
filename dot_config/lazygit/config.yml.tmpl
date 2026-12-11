@@ -38,16 +38,7 @@ customCommands:
   - key: "C"
     context: "files"
     description: "Generate commit message"
-    command: "mise run --quiet --raw commit:generate --agent {{ .Form.generator }}"
-    prompts:
-      - type: "menu"
-        title: "Generate with"
-        key: "generator"
-        options:
-          - name: "Claude"
-            value: "claude"
-          - name: "Pi"
-            value: "pi"
+    command: "mise run --quiet --raw commit:generate"
     output: "log"
     loadingText: "Generating commit message..."
   - key: "O"

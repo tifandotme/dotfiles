@@ -3,23 +3,13 @@
 #MISE dir="{{cwd}}"
 #MISE raw=true
 #MISE quiet=true
-#USAGE flag "--agent <agent>" default="claude" { choices "claude" "pi" }
 
 set -Eeuo pipefail
 
 allowed_types='fix|feat|build|chore|ci|docs|style|refactor|perf|test|revert'
 max_attempts=3
-agent=${usage_agent:-claude}
-case "$agent" in
-pi)
-	agent=pi
-	model='openai-codex/gpt-6-luna'
-	;;
-claude)
-	agent=claude
-	model='haiku'
-	;;
-esac
+agent=claude
+model='haiku'
 script_name='commit:generate'
 tmpdir=''
 prompt_file=''
@@ -131,35 +121,17 @@ EOF
 }
 
 generate_message() {
-	if [[ "$agent" == pi ]]; then
-		if ! raw_output="$(
-			pi \
-				--print \
-				--no-session \
-				--no-tools \
-				--no-context-files \
-				--no-skills \
-				--no-extensions \
-				--no-prompt-templates \
-				--model "$model" \
-				--thinking off \
-				@"$prompt_file" | sed -e 's/\x1b\[[0-9;]*m//g'
-		)"; then
-			return 1
-		fi
-	else
-		if ! raw_output="$(
-			mise run --quiet --raw claude:personal -- \
-				--print \
-				--no-session-persistence \
-				--tools '' \
-				--disable-slash-commands \
-				--setting-sources '' \
-				--model "$model" \
-				<"$prompt_file"
-		)"; then
-			return 1
-		fi
+	if ! raw_output="$(
+		mise run --quiet --raw claude:personal -- \
+			--print \
+			--no-session-persistence \
+			--tools '' \
+			--disable-slash-commands \
+			--setting-sources '' \
+			--model "$model" \
+			<"$prompt_file"
+	)"; then
+		return 1
 	fi
 }
 

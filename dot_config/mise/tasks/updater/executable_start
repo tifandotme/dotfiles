@@ -43,7 +43,6 @@ fi
 
 available bun && step 'Bun global packages' bun update --global --latest
 available bunx && step 'Agent skills' bunx skills update -g --bypass-audit
-available pi && step 'Pi and installed packages' pi update --all
 available nvim && step 'Neovim packages' nvim --headless -c 'lua vim.pack.update(nil, { force = true })' -c 'qa!'
 
 if [[ $(uname -s) == Darwin ]]; then

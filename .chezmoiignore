@@ -7,7 +7,6 @@ scripts/
 ship-prompts/
 
 **/node_modules
-.config/pi/extensions/tsconfig.json
 .gitignore
 AGENTS.md
 CLAUDE.md

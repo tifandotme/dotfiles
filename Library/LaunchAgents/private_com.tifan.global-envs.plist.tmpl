@@ -10,10 +10,8 @@
     <array>
       <string>/bin/sh</string>
       <string>-c</string>
-      <string>launchctl setenv PI_CODING_AGENT_DIR '{{ .chezmoi.homeDir }}/.config/pi'
-launchctl setenv CLAUDE_CONFIG_DIR '{{ .chezmoi.homeDir }}/.config/claude'
+      <string>launchctl setenv CLAUDE_CONFIG_DIR '{{ .chezmoi.homeDir }}/.config/claude'
 launchctl setenv GITHUB_TOKEN '{{ $gh }}'
-launchctl setenv PI_AGENT_DIR '{{ .chezmoi.homeDir }}/.config/pi/sessions'
 launchctl setenv PATH '{{ .chezmoi.homeDir }}/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin'</string>
     </array>
     <key>RunAtLoad</key>

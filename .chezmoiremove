@@ -39,7 +39,7 @@ Library/LaunchAgents/com.tifan.openusage.plist
 .config/claude/hooks/herdr-agent-state.sh
 .agents/skills/herdr
 .config/claude/skills/herdr
-.config/pi/extensions/herdr-agent-state.ts
+.config/pi
 projects/work/.gitconfig
 .config/amp/plugins/twig-worktree.ts
 .local/share/tolaria-mcp
