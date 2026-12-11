@@ -202,8 +202,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
 
 local plugin_urls = {
   "https://github.com/dmtrKovalenko/fff.nvim",
-  "https://github.com/selimacerbas/live-server.nvim",
-  "https://github.com/selimacerbas/mdkite.nvim",
+  "https://github.com/selimacerbas/kitehost.nvim",
   "https://github.com/nvim-mini/mini.nvim",
 }
 if not is_box then
@@ -385,10 +384,11 @@ end
 
 style_miniclue_next_key()
 
-local mdkite = require("mdkite")
-mdkite.setup({
-  default_theme = is_dark and "dark" or "light",
-  mermaid_renderer = "rust",
+local rex_preview = require("rex_preview")
+rex_preview.setup({
+  dark = function()
+    return is_dark
+  end,
 })
 
 local function refresh_theme()
@@ -400,10 +400,7 @@ local function refresh_theme()
   is_dark = next_is_dark
   apply_theme(is_dark)
   style_trailspace()
-  mdkite.setup({
-    default_theme = is_dark and "dark" or "light",
-    mermaid_renderer = "rust",
-  })
+  rex_preview.refresh()
   style_tabline()
   if minmap then
     style_minimap()
@@ -598,9 +595,8 @@ map({ "n", "v" }, "<leader>e", function()
 end, key_opts("File explorer"))
 
 -- Markdown
-map("n", "<leader>mp", "<cmd>MdKite start<cr>", key_opts("Markdown preview"))
-map("n", "<leader>mr", "<cmd>MdKite refresh<cr>", key_opts("Refresh markdown preview"))
-map("n", "<leader>ms", "<cmd>MdKite stop<cr>", key_opts("Stop markdown preview"))
+map("n", "<leader>mp", rex_preview.toggle, key_opts("Toggle markdown preview"))
+map("n", "<leader>ms", rex_preview.close, key_opts("Stop markdown preview"))
 map("n", "<leader>mm", function()
   setup_minimap().toggle()
 end, key_opts("Toggle minimap"))

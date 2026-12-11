@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>preview</title>
+    <!-- GitHub's markdown styles; this page picks light or dark from Neovim. Bump the version here. -->
+    <link id="theme-light" rel="stylesheet" href="https://esm.sh/github-markdown-css@5.9.0/github-markdown-light.css" />
+    <link id="theme-dark" rel="stylesheet" href="https://esm.sh/github-markdown-css@5.9.0/github-markdown-dark.css" disabled />
+    <style>
+      :root {
+        /* GitHub's palette from github-markdown-css, which has no variables to reuse.
+           Pele needs the whole set; with only bg/fg, dark mode keeps light node fills. */
+        --pele-bg: light-dark(#ffffff, #0d1117);
+        --pele-fg: light-dark(#1f2328, #f0f6fc);
+        --pele-muted: light-dark(#59636e, #9198a1);
+        --pele-line: var(--pele-fg);
+        --pele-surface: light-dark(#f6f8fa, #151b23);
+        --pele-surface-alt: light-dark(#eff2f5, #212830);
+        --pele-border: light-dark(#d1d9e0, #3d444d);
+        --pele-accent: light-dark(#0969da, #4493f8);
+        --pele-error: light-dark(#d1242f, #f85149);
+      }
+      /* Whole page takes GitHub's background; content is centred at 860px. */
+      body.markdown-body {
+        box-sizing: border-box;
+        min-height: 100vh;
+        padding: 16px max(24px, calc((100% - 860px) / 2)) 50vh;
+      }
+      .mermaid {
+        margin-bottom: 16px;
+        overflow-x: auto;
+      }
+      .mermaid svg {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+      .markdown-body .error {
+        border-left: 3px solid var(--pele-error);
+        color: var(--pele-error);
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body class="markdown-body">
+    <main id="out"></main>
+    <script type="module">
+      // Pinned exact versions; bump them here.
+      import markdownit from "https://esm.sh/markdown-it@15.0.3";
+      import { render } from "https://esm.sh/pele@1.13.0";
+
+      const token = new URLSearchParams(location.search).get("t") ?? "";
+      const withToken = (path) => `${path}${path.includes("?") ? "&" : "?"}t=${encodeURIComponent(token)}`;
+      const out = document.getElementById("out");
+      // No raw HTML: a script in a previewed file could read files beside it
+      // through /__live/asset with this page's token.
+      const md = markdownit({ html: false, linkify: true });
+
+      md.core.ruler.push("preview", (state) => {
+        const tokens = state.tokens;
+        tokens.forEach((t, i) => {
+          // Scroll sync anchors.
+          if (t.block && t.map && t.nesting >= 0) t.attrSet("data-source-line", String(t.map[0]));
+          // GitHub task lists: "- [ ] item" and "- [x] item".
+          if (t.type !== "inline" || tokens[i - 2]?.type !== "list_item_open") return;
+          const first = t.children[0];
+          const box = first?.type === "text" && first.content.match(/^\[([ xX])\] /);
+          if (!box) return;
+          first.content = first.content.slice(4);
+          const input = new state.Token("html_inline", "", 0);
+          input.content = `<input type="checkbox" class="task-list-item-checkbox" disabled${box[1] === " " ? "" : " checked"}> `;
+          t.children.unshift(input);
+          tokens[i - 2].attrJoin("class", "task-list-item");
+        });
+      });
+
+      // Pele output for unchanged diagram sources, so typing elsewhere skips layout.
+      // Each render keeps only the diagrams the document still has.
+      let svgCache = new Map();
+      let nextCache = new Map();
+      let diagramId = 0;
+      const defaultFence = md.renderer.rules.fence;
+      md.renderer.rules.fence = (tokens, idx, opts, env, self) => {
+        const t = tokens[idx];
+        if (t.info.trim().split(/\s+/)[0] !== "mermaid") return defaultFence(tokens, idx, opts, env, self);
+        const line = t.map ? ` data-source-line="${t.map[0]}"` : "";
+        let svg = svgCache.get(t.content) ?? nextCache.get(t.content);
+        if (svg === undefined) {
+          try {
+            svg = render(t.content, { idPrefix: `m${diagramId++}-` }).svg;
+          } catch (e) {
+            return `<pre class="error"${line}>${md.utils.escapeHtml(String(e?.message ?? e))}</pre>`;
+          }
+        }
+        nextCache.set(t.content, svg);
+        return `<div class="mermaid"${line}>${svg}</div>`;
+      };
+      function renderMarkdown(text) {
+        nextCache = new Map();
+        const html = md.render(text);
+        svgCache = nextCache;
+        return html;
+      }
+
+      // Relative image paths resolve against the markdown file's directory.
+      const defaultImage = md.renderer.rules.image;
+      md.renderer.rules.image = (tokens, idx, opts, env, self) => {
+        const t = tokens[idx];
+        const src = t.attrGet("src") ?? "";
+        if (src && !/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(src)) {
+          let path = src;
+          try {
+            path = decodeURI(src); // markdown-it percent-encodes link targets
+          } catch {}
+          t.attrSet("src", withToken(`/__live/asset?p=${encodeURIComponent(path)}`));
+        }
+        return defaultImage(tokens, idx, opts, env, self);
+      };
+
+      function scrollToLine(line) {
+        const els = out.querySelectorAll("[data-source-line]");
+        if (!els.length) return;
+        let prev = els[0];
+        let next = null;
+        for (const el of els) {
+          if (+el.dataset.sourceLine <= line) prev = el;
+          else {
+            next = el;
+            break;
+          }
+        }
+        const top = (el) => el.getBoundingClientRect().top + scrollY;
+        const from = +prev.dataset.sourceLine;
+        let y = top(prev);
+        if (next && line > from) {
+          y += (top(next) - y) * ((line - from) / (+next.dataset.sourceLine - from));
+        }
+        scrollTo({ top: Math.max(0, y - innerHeight / 3) });
+      }
+
+      let current = null;
+      function apply(state) {
+        current = state;
+        document.documentElement.style.colorScheme = state.dark ? "dark" : "light";
+        document.getElementById("theme-light").disabled = state.dark;
+        document.getElementById("theme-dark").disabled = !state.dark;
+        document.title = state.title || "preview";
+        out.innerHTML = renderMarkdown(state.text);
+        scrollToLine(state.line);
+      }
+
+      async function resync() {
+        const res = await fetch(withToken("state.json"), { cache: "no-store" });
+        if (res.ok) apply(await res.json());
+      }
+
+      const events = new EventSource(withToken("/__live/events"));
+      events.addEventListener("state", (e) => apply(JSON.parse(e.data)));
+      events.addEventListener("cursor", (e) => {
+        if (!current) return;
+        current.line = JSON.parse(e.data).line;
+        scrollToLine(current.line);
+      });
+      // Also covers reconnects after a missed update.
+      events.addEventListener("open", resync);
+      resync();
+    </script>
+  </body>
+</html>

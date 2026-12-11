@@ -15,3 +15,12 @@ if ! command -v claude >/dev/null 2>&1; then
 	curl -fsSL https://claude.ai/install.sh | bash
 fi
 # {{ end -}}
+
+# {{ if eq .chezmoi.os "darwin" -}}
+# The Homebrew cask lags the installer; terminal-browser upgrades itself.
+# Skip its setup step, which writes agent skills and terminal settings.
+if ! command -v terminal-browser >/dev/null 2>&1; then
+	printf '%s\n' 'Installing terminal-browser'
+	curl -fsSL https://terminal-browser.sh/install | TERMINAL_BROWSER_SKIP_SETUP=1 bash
+fi
+# {{ end -}}
