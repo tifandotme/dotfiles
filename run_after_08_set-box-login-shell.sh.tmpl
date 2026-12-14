@@ -29,6 +29,7 @@ if ! grep -Fxq "$zsh_path" /etc/shells; then
 fi
 
 if [[ "$current_shell" != "$zsh_path" ]]; then
-	chsh -s "$zsh_path" "$user"
+	# sudo: chsh asks for the user's password, and a key-only account has none.
+	sudo chsh -s "$zsh_path" "$user"
 fi
 # {{ end -}}

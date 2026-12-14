@@ -9,6 +9,15 @@ if ! command -v amp >/dev/null 2>&1; then
 	curl -fsSL https://ampcode.com/install.sh | bash
 fi
 
+# {{ if eq .chezmoi.hostname "box" -}}
+# Adds Tailscale's apt repository, so apt upgrades it. Joining the tailnet
+# (`sudo tailscale up`) stays manual because it needs an interactive login.
+if ! command -v tailscale >/dev/null 2>&1; then
+	printf '%s\n' 'Installing Tailscale'
+	curl -fsSL https://tailscale.com/install.sh | sh
+fi
+# {{ end -}}
+
 # {{ if ne .chezmoi.hostname "box" -}}
 if ! command -v claude >/dev/null 2>&1; then
 	printf '%s\n' 'Installing Claude Code'

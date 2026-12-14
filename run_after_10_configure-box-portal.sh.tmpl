@@ -5,10 +5,17 @@
 set -Eeuo pipefail
 
 project_dir="$HOME/projects"
-endpoint="box.javanese-pound.ts.net:8443"
 
 mkdir -p "$project_dir"
 sudo -n systemctl enable --now tailscaled
+# A fresh host joins the tailnet after its first apply; the next apply serves the portal.
+status="$(tailscale status --json 2>/dev/null || true)"
+if [[ $(jq -r .BackendState <<<"$status") != Running ]]; then
+	printf '%s\n' 'Skipping the projects portal: run "sudo tailscale up", then "chezmoi apply" again.'
+	exit 0
+fi
+# The node's own name, so a rebuilt host serves the portal before it is renamed to box.
+endpoint="$(jq -r '.Self.DNSName | rtrimstr(".")' <<<"$status"):8443"
 config="$(tailscale serve status --json)"
 
 if jq -e --arg endpoint "$endpoint" --arg path "$project_dir" '

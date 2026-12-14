@@ -57,39 +57,44 @@ chezmoi init --apply https://github.com/tifandotme/dotfiles.git
 
 ### Ubuntu VPS
 
-1. Install base packages.
+Tested on Ubuntu 24.04 and 26.04. Docker, the `~/projects` XFS image and service data are not part of the dotfiles; set them up from the box repo.
+
+1. As root, create the user with passwordless `sudo`, and set the hostname. The `box` scripts check the hostname and call `sudo -n`.
 
 ```bash
-sudo apt update
-sudo apt install -y curl git
+hostnamectl set-hostname box
+useradd -m -s /bin/bash -G sudo eddies
+echo 'eddies ALL=(ALL) NOPASSWD:ALL' >/etc/sudoers.d/eddies
+install -d -o eddies -g eddies -m 700 /home/eddies/.ssh
+install -o eddies -g eddies -m 600 ~/.ssh/authorized_keys /home/eddies/.ssh/
 ```
 
-2. Install `chezmoi` with the official installer.
+2. As `eddies`, install the build tools Homebrew needs, then Homebrew. Ubuntu images already ship `curl` and `git`. This repo runs `brew bundle` during apply but does not install Homebrew.
+
+```bash
+sudo apt update && sudo apt install -y build-essential
+NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+```
+
+Keep `brew` on `PATH` for the first apply; otherwise apply skips `brew bundle` and then fails to set the login shell.
+
+3. Install `chezmoi` with the official installer, then initialize and apply the repo. Apply asks for the passphrase of [`key.txt.age`](./key.txt.age).
 
 ```bash
 sh -c "$(curl -fsLS https://get.chezmoi.io)" -- -b "$HOME/.local/bin"
-```
-
-3. Initialize and apply the repo.
-
-```bash
-~/.local/bin/chezmoi init --apply git@github.com:tifandotme/dotfiles.git
-```
-
-If `chezmoi` is already on your path, this also works:
-
-```bash
-chezmoi init --apply git@github.com:tifandotme/dotfiles.git
-```
-
-Use the HTTPS URL instead if you do not want to set up GitHub SSH for the main repo:
-
-```bash
 ~/.local/bin/chezmoi init --apply https://github.com/tifandotme/dotfiles.git
 ```
 
-On Ubuntu, `chezmoi` will skip the macOS-only files. Host-specific files for `box` still apply.
+Use `git@github.com:tifandotme/dotfiles.git` instead if GitHub SSH works on the host, for example through `ssh -A`.
 
-After Homebrew is available on `box`, apply installs Zsh from the Brewfile. The post-apply hook adds it to `/etc/shells` if needed and sets it as the login shell. It may prompt for `sudo` access to update `/etc/shells`. Open a new SSH session to start Zsh. Keep `/bin/bash` installed for scripts and recovery.
+4. Join the tailnet and apply again. Apply installs Tailscale but skips the `~/projects` portal until the node is logged in.
+
+```bash
+sudo tailscale up
+~/.local/bin/chezmoi apply
+```
+
+On Ubuntu, `chezmoi` skips the macOS-only files. Host-specific files for `box` still apply. Apply installs Zsh from the Brewfile, adds it to `/etc/shells` and sets it as the login shell. Open a new SSH session to start Zsh. Keep `/bin/bash` installed for scripts and recovery.
 
 Open a new terminal session after bootstrap so new tools and shell config are on your path.
