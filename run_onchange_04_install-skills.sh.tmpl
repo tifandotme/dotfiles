@@ -4,6 +4,10 @@
 
 set -Eeuo pipefail
 
+# Match dot_profile.tmpl: the first apply on a fresh host runs before any shell has sourced it.
+export BUN_INSTALL="${BUN_INSTALL:-${XDG_DATA_HOME:-$HOME/.local/share}/bun}"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
 skills_dir="$HOME/.agents/skills"
 # Each target is AGENT:CLAUDE_CONFIG_DIR; Amp reads the shared store and needs no profile directory.
 # {{ if eq .chezmoi.hostname "box" -}}
