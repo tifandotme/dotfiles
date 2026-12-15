@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# chezmoi:template:left-delimiter="# {{" right-delimiter=}}
+# Points the dotfiles checkout at its versioned hooks (.githooks/pre-push runs dotfiles:check).
+set -Eeuo pipefail
+git -C "# {{ .chezmoi.sourceDir }}" config core.hooksPath .githooks

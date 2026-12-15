@@ -5,6 +5,7 @@ key.txt.age
 mise-tasks/
 scripts/
 ship-prompts/
+.githooks/
 
 **/node_modules
 .gitignore

@@ -16,6 +16,8 @@ terraform = "latest"
 disable_hints = ["outdated_bump"]
 idiomatic_version_file_enable_tools = ["node"]
 env_shell_expand = true
+# Project configs here are mine; trusting them keeps fresh hosts and boot services working.
+trusted_config_paths = ["# {{ .chezmoi.homeDir }}/projects/personal", "# {{ .chezmoi.homeDir }}/projects/work"]
 
 [settings.github]
 credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
