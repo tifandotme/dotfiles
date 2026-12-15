@@ -217,6 +217,7 @@ tap "leostera/git-twig", "https://github.com/leostera/git-twig", trusted: true
 brew "leostera/git-twig/git-twig" # Copy-on-write git worktrees
 brew "gnupg"     # GNU Privacy Guard (OpenPGP)
 brew "hyperfine" # Command-line benchmarking tool
+brew "restic"    # Encrypted off-site backups; the Mac restores box if box is lost (box repo ops/box-backup)
 brew "sshs"      # Graphical command-line client for SSH
 tap "gromgit/brewtils", trusted: true
 brew "asciinema"                # Record and share terminal sessions
@@ -224,7 +225,6 @@ brew "asciinema"                # Record and share terminal sessions
 # {{ if $isServer -}}
 brew "trash-cli" # Move files to the trash from the command line
 brew "expect"    # Script interactive prompts (gcloud-reauth task)
-brew "restic"    # Encrypted off-site backups (box repo ops/box-backup)
 brew "inotify-tools" # Watch the notes vault for edits (notes-drive-watch)
 # {{- end }}
 
