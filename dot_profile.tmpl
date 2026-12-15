@@ -17,6 +17,8 @@ if [ -f "$XDG_CONFIG_HOME/user-dirs.dirs" ]; then
 fi
 
 export ATUIN_SYNC_ADDRESS="https://atuin.tifan.me"
+# Atuin defaults to ~/.atuin; keep its config in XDG. data_dir is set in config.toml.
+export ATUIN_CONFIG_DIR="$XDG_CONFIG_HOME/atuin"
 
 export CLOUDSDK_PYTHON="$HOME/projects/work/.venv-gcloud/bin/python"
 export CLOUDSDK_PYTHON_SITEPACKAGES="1"

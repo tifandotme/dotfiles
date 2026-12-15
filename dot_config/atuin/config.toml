@@ -1,4 +1,9 @@
 sync_address = "https://atuin.tifan.me"
+data_dir = "~/.local/share/atuin"
+enter_accept = true
 
 [search]
 shells = "all"
+
+[logs]
+dir = "~/.local/state/atuin/logs"
