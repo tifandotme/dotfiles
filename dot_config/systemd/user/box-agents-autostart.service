@@ -4,8 +4,9 @@ Description=Start Box Amp runners in tmux
 [Service]
 Type=oneshot
 Environment="PATH=%h/.local/bin:/home/linuxbrew/.linuxbrew/bin:/usr/local/bin:/usr/bin:/bin"
-ExecStart=/home/linuxbrew/.linuxbrew/bin/mise run --quiet --raw agents:start personal
-ExecStart=/home/linuxbrew/.linuxbrew/bin/mise run --quiet --raw agents:start work
+# zsh reads .zshenv, which sources ~/.secrets for the personal AMP_API_KEY.
+ExecStart=/home/linuxbrew/.linuxbrew/bin/zsh -c "mise run --quiet --raw agents:start personal"
+ExecStart=/home/linuxbrew/.linuxbrew/bin/zsh -c "mise run --quiet --raw agents:start work"
 RemainAfterExit=yes
 
 [Install]
