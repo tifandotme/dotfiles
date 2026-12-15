@@ -49,3 +49,4 @@ Library/Application Support/com.tolaria.app
 .config/mise/tasks/bird
 Library/LaunchAgents/com.tifan.bird-refresh.plist
 .atuin/config.toml
+.n8n-cli
