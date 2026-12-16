@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+# chezmoi:template:left-delimiter="# {{" right-delimiter=}}
+set -Eeuo pipefail
+
+# yazi package.toml hash: # {{ include "dot_config/yazi/package.toml" | sha256sum }}
+
+if command -v ya &>/dev/null; then
+	ya pkg install
+fi
