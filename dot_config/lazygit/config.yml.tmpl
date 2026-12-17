@@ -6,6 +6,10 @@ os:
   # {{ else }}
   open: "bash -c 'xdg-open {{filename}}'"
   # {{ end }}
+  # {{ if eq .chezmoi.hostname "box" }}
+  # No clipboard utilities on the headless box; copy through the terminal with OSC 52.
+  copyToClipboardCmd: printf "\033]52;c;$(printf {{text}} | base64 -w0)\a" > /dev/tty
+  # {{ end }}
 git:
   overrideGpg: true
   # {{ if eq .chezmoi.os "darwin" }}
