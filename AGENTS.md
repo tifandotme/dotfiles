@@ -87,6 +87,7 @@ macos-only-value
 - GUI-launched scripts must use absolute paths for required external commands. Tinycast commands use `/opt/homebrew/bin/mise`; tasks that delegate to shared `dot_config/theme` scripts set a minimal stable PATH: `/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin`.
 - Keep shared `dot_config/theme` scripts portable to `box` by resolving commands through their inherited PATH instead of hardcoding macOS paths.
 - Do not set `CLOUDSDK_ACTIVE_CONFIG_NAME` globally when the account varies by project. Use an explicit wrapper or project-scoped `mise.toml`.
+- macOS checks privacy permissions (Accessibility, Screen Recording) against a LaunchAgent's own process, and everything it starts inherits it, including tmux servers. `bash -c` replaces itself with its last command, so start jobs that need grants through a signed launcher, as `com.tifan.amp-runners.plist.tmpl` does with `Amp Runners.app`. Check attribution with `log show --last 1m --predicate 'subsystem == "com.apple.TCC"' | rg AUTHREQ_ATTRIBUTION`.
 - Validate the rendered launch-agent plist with `plutil -lint`; use the shared shell and template checks from `dot_agents/AGENTS.shared.md.tmpl`.
 
 ## Shell Configuration

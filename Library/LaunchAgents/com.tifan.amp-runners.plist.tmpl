@@ -6,6 +6,8 @@
     <string>com.tifan.amp-runners</string>
     <key>ProgramArguments</key>
     <array>
+      <!-- macOS checks privacy permissions for everything the runners start against this app. -->
+      <string>{{ .chezmoi.homeDir }}/Applications/Amp Runners.app/Contents/MacOS/amp-runners</string>
       <string>/bin/bash</string>
       <string>-c</string>
       <string>set -Eeuo pipefail
