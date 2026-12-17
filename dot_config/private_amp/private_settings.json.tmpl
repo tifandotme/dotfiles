@@ -58,7 +58,7 @@
       "command": "{{ if eq .chezmoi.os "darwin" }}{{ .chezmoi.homeDir }}/.local/share/mise/shims/x{{ else }}x{{ end }}",
       "args": ["mcp"]
     },
-    "mcpvault": {
+    "obsidian": {
       "command": "{{ if eq .chezmoi.os "darwin" }}{{ .chezmoi.homeDir }}/.local/share/mise/shims/bunx{{ else }}bunx{{ end }}",
       "args": [
         "@bitbonsai/mcpvault@latest",

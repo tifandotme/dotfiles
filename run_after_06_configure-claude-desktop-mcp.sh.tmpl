@@ -3,7 +3,8 @@
 # chezmoi:template:left-delimiter="# {{" right-delimiter=}}
 
 # Claude Desktop rewrites its config with app state, so only merge the
-# mcpvault and x entries into mcpServers and leave every other key alone.
+# obsidian and x entries into mcpServers and leave every other key alone.
+# mcpvault is the obsidian entry's old name.
 set -Eeuo pipefail
 
 config="$HOME/Library/Application Support/Claude/claude_desktop_config.json"
@@ -15,15 +16,15 @@ if [[ ! -f "$config" ]] || ! command -v jq >/dev/null 2>&1; then
 fi
 
 want="$(jq -n --arg command "$bunx_bin" --arg vault "$vault" --arg x "$HOME/.local/share/mise/shims/x" \
-	'{mcpvault: {command: $command, args: ["@bitbonsai/mcpvault@latest", $vault]}, x: {command: $x, args: ["mcp"]}}')"
+	'{obsidian: {command: $command, args: ["@bitbonsai/mcpvault@latest", $vault]}, x: {command: $x, args: ["mcp"]}}')"
 
-if jq -e --argjson want "$want" '.mcpServers | contains($want)' "$config" >/dev/null 2>&1; then
+if jq -e --argjson want "$want" '.mcpServers | contains($want) and (has("mcpvault") | not)' "$config" >/dev/null 2>&1; then
 	exit 0
 fi
 
 tmp="$(mktemp "$config.XXXXXXXX")"
 trap 'rm -f "$tmp"' EXIT
-jq --argjson want "$want" '.mcpServers += $want' "$config" >"$tmp"
+jq --argjson want "$want" 'del(.mcpServers.mcpvault) | .mcpServers += $want' "$config" >"$tmp"
 mv "$tmp" "$config"
 printf '%s\n' 'Updated Claude Desktop MCP entries; restart Claude Desktop to apply'
 # {{- end }}

@@ -78,10 +78,10 @@ for config_dir in "${XDG_CONFIG_HOME:-$HOME/.config}/claude" "${XDG_CONFIG_HOME:
 	fi
 
 	if bunx_bin="$(command -v "$bunx_shim")"; then
-		add_mcp mcpvault "$(jq -n --arg command "$bunx_bin" --arg vault "$vault_path" \
+		add_mcp obsidian "$(jq -n --arg command "$bunx_bin" --arg vault "$vault_path" \
 			'{type: "stdio", command: $command, args: ["@bitbonsai/mcpvault@latest", $vault]}')"
 	else
-		warn 'cannot add Claude MCP server mcpvault; bunx is not installed'
+		warn 'cannot add Claude MCP server obsidian; bunx is not installed'
 	fi
 
 	if x_bin="$(command -v "$x_shim")"; then
