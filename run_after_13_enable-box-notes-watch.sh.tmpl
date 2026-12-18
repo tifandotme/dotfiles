@@ -5,6 +5,7 @@
 set -Eeuo pipefail
 
 systemctl --user daemon-reload
+systemctl --user enable --now notes-drive-sync.timer
 systemctl --user restart notes-drive-sync.timer
 systemctl --user enable --now notes-drive-watch.service
 # {{ end -}}
