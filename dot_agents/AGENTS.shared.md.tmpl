@@ -47,7 +47,7 @@
 - Native desktop apps and OS dialogs: use `agent-desktop`. For Electron app content, follow the project's `agent-browser` workflow above. Before using `agent-desktop`, run `agent-desktop skills get desktop` and `agent-desktop skills get platform`.
 - Android UI checks: drive the phone with `agent-device`, pinned to a version in unattended runs. The first snapshot installs a helper APK that may need one confirmation tap. Connect over wireless ADB (`adb devices -l`, then `adb mdns services`); if discovery fails, ask for the IP and port from the phone's Wireless debugging screen. If ADB still cannot connect, ask the user to start the ADB server from Ghostty, which works on this Mac.
 {{ end -}}
-- Tool and library docs: Use Context7 to find relevant documentation. Check the official docs or source when coverage is missing, results conflict, or exact version or current behavior matters. Prefer docs for the version in use.
+- Current docs: Before stating a fact about a tool, library, API, or product, check its current docs; memory goes stale. Use Context7 for libraries and frameworks. For products and services (Tailscale, Claude), read the vendor's live docs, changelog, or repo. Read the page itself, not search excerpts. Check the official source when Context7 lacks coverage or conflicts, and match the version in use. Call a claim unverified only after the check failed, and say what you tried.
 
 ## Remote and headless work
 
