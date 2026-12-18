@@ -103,6 +103,7 @@ create_instance() {
 	local executable_dir
 	local original_executable
 	local wrapped_executable
+	local staging
 
 	[[ "$app_path" != "$SOURCE_APP" ]] || fail "Refusing to overwrite the source app"
 
@@ -114,17 +115,18 @@ create_instance() {
 	assert_not_running "$app_path"
 
 	mkdir -p "$(dirname "$app_path")"
-	rm -rf "$app_path"
-	cp -R "$SOURCE_APP" "$app_path"
+	staging="$app_path.staging"
+	rm -rf "$staging"
+	cp -R "$SOURCE_APP" "$staging"
 
-	plist="$app_path/Contents/Info.plist"
+	plist="$staging/Contents/Info.plist"
 	set_plist_value "$plist" CFBundleIdentifier "$bundle_id"
 	set_plist_value "$plist" CFBundleName "$app_name"
 	set_plist_value "$plist" CFBundleDisplayName "$app_name"
 	/usr/libexec/PlistBuddy -c 'Delete :CFBundleURLTypes' "$plist" >/dev/null 2>&1 || true
 
 	bundle_executable="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")"
-	executable_dir="$app_path/Contents/MacOS"
+	executable_dir="$staging/Contents/MacOS"
 	original_executable="$executable_dir/$bundle_executable"
 	wrapped_executable="$executable_dir/$bundle_executable.bin"
 
@@ -161,8 +163,15 @@ LAUNCHER
 	fi
 	chmod +x "$original_executable"
 
-	xattr -dr com.apple.FinderInfo "$app_path"
-	codesign --force --deep --sign "$SIGNING_IDENTITY" "$app_path" >/dev/null
+	xattr -dr com.apple.FinderInfo "$staging"
+	# Sign before replacing so a signing failure (for example a locked keychain
+	# over SSH) leaves the previous working clone in place.
+	if ! codesign --force --deep --sign "$SIGNING_IDENTITY" "$staging" >/dev/null; then
+		rm -rf "$staging"
+		fail "Signing failed for $app_path; kept the existing clone. Unlock the login keychain (run from a GUI session) and retry."
+	fi
+	rm -rf "$app_path"
+	mv "$staging" "$app_path"
 	printf 'Created %s\n' "$app_path"
 }
 
