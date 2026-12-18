@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-note="$HOME/projects/personal/notes/reference/ship-prompt.md"
+note="$HOME/second-brain/reference/ship-prompt.md"
 chezmoi execute-template <ship-prompts/note.md.tmpl >"$note"
 echo "Wrote $note"
 

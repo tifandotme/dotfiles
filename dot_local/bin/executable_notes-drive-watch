@@ -2,7 +2,7 @@
 # Starts notes-drive-sync.service once the notes vault has been quiet for $quiet seconds.
 set -Eeuo pipefail
 
-dir="$HOME/projects/personal/notes"
+dir="$HOME/second-brain"
 quiet=3
 # shellcheck disable=SC2054 # the commas are inotifywait event syntax
 watch=(-r -q -e close_write,create,delete,move

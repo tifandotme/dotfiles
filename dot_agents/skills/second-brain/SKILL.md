@@ -1,6 +1,6 @@
 ---
 name: second-brain
-description: "Reads, writes, moves, and organizes notes in Tifan's Obsidian vault (~/projects/personal/notes): Hadl work notes, personal notes, references, and clippings. Use for any task that touches these notes, including through the obsidian MCP."
+description: "Reads, writes, moves, and organizes notes in Tifan's Obsidian vault (~/second-brain): Hadl work notes, personal notes, references, and clippings. Use for any task that touches these notes, including through the obsidian MCP."
 ---
 
 # Notes vault
@@ -14,7 +14,7 @@ Markdown syntax comes from the `obsidian-markdown` and `obsidian-bases` skills. 
 
 ## Sync
 
-Drive for desktop syncs the MacBook; `rclone bisync` runs on box 3 s after the last local edit (`notes-drive-watch.service`) and every minute (`notes-drive-sync.timer`), which also pulls MacBook edits. Edit a given note on one machine at a time, because bisync writes conflict copies. Before a bulk delete of over 50% of the files, stop the timer on box and run one manual bisync with `--max-delete 100` (a percentage).
+Drive for desktop mirrors `~/second-brain` on the MacBook to the `second-brain` folder under Computers in Google Drive (the `gdrive` rclone remote on box uses that folder as `root_folder_id`); `rclone bisync` runs on box 3 s after the last local edit (`notes-drive-watch.service`) and every minute (`notes-drive-sync.timer`), which also pulls MacBook edits. Edit a given note on one machine at a time, because bisync writes conflict copies. Before a bulk delete of over 50% of the files, stop the timer on box and run one manual bisync with `--max-delete 100` (a percentage).
 
 ## Layout
 

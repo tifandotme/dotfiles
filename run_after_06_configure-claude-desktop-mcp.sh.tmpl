@@ -9,7 +9,7 @@ set -Eeuo pipefail
 
 config="$HOME/Library/Application Support/Claude/claude_desktop_config.json"
 bunx_bin="$HOME/.local/share/mise/shims/bunx"
-vault="$HOME/projects/personal/notes"
+vault="$HOME/second-brain"
 
 if [[ ! -f "$config" ]] || ! command -v jq >/dev/null 2>&1; then
 	exit 0
