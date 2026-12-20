@@ -42,28 +42,12 @@
     "thread.toggleOutline": null,
     "thread.toggleSidebar": null
   },
-  {{ if or (eq .chezmoi.os "darwin") (eq .chezmoi.hostname "box") -}}
+  {{/* Obsidian, WhatsApp and X are remote servers in the Amp account, served from box (apps/mcp-gateway). */ -}}
+  {{ if eq .chezmoi.os "darwin" -}}
   "amp.mcpServers": {
-    "whatsapp": {
-      "url": "http://box.javanese-pound.ts.net:8765/sse",
-      "transport": "sse"
-    },
-    {{ if eq .chezmoi.os "darwin" -}}
     "openpencil": {
       "command": "{{ .chezmoi.homeDir }}/.local/share/mise/shims/node",
       "args": ["{{ .chezmoi.homeDir }}/.local/share/bun/bin/openpencil-mcp"]
-    },
-    {{ end -}}
-    "x": {
-      "command": "{{ if eq .chezmoi.os "darwin" }}{{ .chezmoi.homeDir }}/.local/share/mise/shims/x{{ else }}x{{ end }}",
-      "args": ["mcp"]
-    },
-    "obsidian": {
-      "command": "{{ if eq .chezmoi.os "darwin" }}{{ .chezmoi.homeDir }}/.local/share/mise/shims/bunx{{ else }}bunx{{ end }}",
-      "args": [
-        "@bitbonsai/mcpvault@latest",
-        "{{ .chezmoi.homeDir }}/second-brain"
-      ]
     }
   },
   {{ end -}}

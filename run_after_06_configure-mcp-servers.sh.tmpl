@@ -57,15 +57,8 @@ prune_mcps() {
 	done <<<"$names"
 }
 
-# {{ if eq .chezmoi.os "darwin" -}}
-bunx_shim="$HOME/.local/share/mise/shims/bunx"
-x_shim="$HOME/.local/share/mise/shims/x"
-# {{ else -}}
-bunx_shim=bunx
-x_shim=x
-# {{ end -}}
-vault_path="$HOME/second-brain"
-
+# Obsidian, WhatsApp and X are claude.ai connectors served from box (apps/mcp-gateway);
+# the Hadl org blocks custom connectors, so Hadl goes without them.
 for config_dir in "${XDG_CONFIG_HOME:-$HOME/.config}/claude" "${XDG_CONFIG_HOME:-$HOME/.config}/claude-hadl"; do
 	export CLAUDE_CONFIG_DIR="$config_dir"
 
@@ -75,19 +68,6 @@ for config_dir in "${XDG_CONFIG_HOME:-$HOME/.config}/claude" "${XDG_CONFIG_HOME:
 		add_mcp fff "$(jq -n --arg command "$fff_bin" '{type: "stdio", command: $command, alwaysLoad: true}')"
 	else
 		warn 'cannot add Claude MCP server fff; fff-mcp is not installed'
-	fi
-
-	if bunx_bin="$(command -v "$bunx_shim")"; then
-		add_mcp obsidian "$(jq -n --arg command "$bunx_bin" --arg vault "$vault_path" \
-			'{type: "stdio", command: $command, args: ["@bitbonsai/mcpvault@latest", $vault]}')"
-	else
-		warn 'cannot add Claude MCP server obsidian; bunx is not installed'
-	fi
-
-	if x_bin="$(command -v "$x_shim")"; then
-		add_mcp x "$(jq -n --arg command "$x_bin" '{type: "stdio", command: $command, args: ["mcp"]}')"
-	else
-		warn 'cannot add Claude MCP server x; x is not installed'
 	fi
 
 	prune_mcps
