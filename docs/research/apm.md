@@ -6,10 +6,12 @@ Checked 2026-12-21 against APM [`v1.0.0`](https://github.com/microsoft/apm/relea
 
 ### User scope
 
-| Machine | Harnesses that read skills                                                           | From the skills CLI                                                                               | Authored in chezmoi                                                                              |
-| ------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| box     | Amp (`~/.agents/skills`)                                                             | 65 skills from 22 repos, lock v3 at `~/.agents/.skill-lock.json`                                  | 12 in `dot_agents/skills/`                                                                       |
-| Mac     | Amp (`~/.agents/skills`), Claude Code `~/.config/claude` and `~/.config/claude-hadl` | Same 65, lock v3 at `~/.local/state/skills/.skill-lock.json` (one stale `/var/folders/...` entry) | Same 12, linked into each Claude profile with `symlink_` entries in `dot_config/claude*/skills/` |
+| Machine | Harnesses that read skills | From the skills CLI                                                                               | Authored in chezmoi        |
+| ------- | -------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------- |
+| box     | Amp (`~/.agents/skills`)   | 65 skills from 22 repos, lock v3 at `~/.agents/.skill-lock.json`                                  | 12 in `dot_agents/skills/` |
+| Mac     | Amp (`~/.agents/skills`)   | Same 65, lock v3 at `~/.local/state/skills/.skill-lock.json` (one stale `/var/folders/...` entry) | Same 12                    |
+
+Amp is the only coding harness on both machines. Claude models run inside Amp; the Claude desktop and Android apps are used for non-development work without file access, and Claude Code is deliberately not installed on box. Even so, on the Mac today's script also installs the 65 skills into the Claude Code profiles `~/.config/claude` and `~/.config/claude-hadl`, and chezmoi links the authored skills there with `symlink_` entries in `dot_config/claude*/skills/`. Nothing in the dev workflow reads those copies.
 
 `run_onchange_04_install-skills.sh.tmpl` installs the 65 skills and removes stale ones. `dot_config/mise/tasks/updater/executable_start` runs `bunx skills update -g --bypass-audit`, and `run_onchange_02_install-bun.sh.tmpl` installs the `skills` package. Codex, Pi, Cursor and Gemini are not in use: `~/.codex` exists on the Mac but has no skills. `~/.claude/skills` on the Mac holds two skills outside both systems (`rex`, `terminal-browser`). On box, `~/.config/claude` is an empty directory, probably left by the earlier APM lab.
 
@@ -54,7 +56,7 @@ A root-level skill is named after the repo: `s1dashu/ip-as-logo-skill` lands as 
 
 - `apm install -g` reads `~/.apm/apm.yml` (or `$APM_HOME/apm.yml`) and writes `apm.lock.yaml`, `apm_modules/` and receipts next to it.
 - A manifest without `targets:` plus `--target` on the command line deploys correctly and leaves the manifest byte-for-byte unchanged. A chezmoi-managed `~/.apm/apm.yml` therefore shows no drift.
-- The `agent-skills` target writes `~/.agents/skills`. The `claude` target writes `$CLAUDE_CONFIG_DIR/skills`, or `~/.claude/skills` when the variable is unset. If an install runs once without `CLAUDE_CONFIG_DIR`, APM moves its records to `~/.claude/skills` and stops tracking the profile copies.
+- The `agent-skills` target writes `~/.agents/skills`, which is all Amp needs. The next two points matter only if a Claude Code profile ever needs skills. The `claude` target writes `$CLAUDE_CONFIG_DIR/skills`, or `~/.claude/skills` when the variable is unset. If an install runs once without `CLAUDE_CONFIG_DIR`, APM moves its records to `~/.claude/skills` and stops tracking the profile copies.
 - A second Claude profile works with its own `APM_HOME`: `APM_HOME=~/.apm-hadl CLAUDE_CONFIG_DIR=~/.config/claude-hadl apm install -g --target claude`. Both runs were idempotent. With whole-repo plugin packages, the two `APM_HOME`s collide on `~/.agents/plugins/.claude-plugin/marketplace.json`; folder pins avoid this.
 - Removing an entry from the manifest and rerunning removes its files.
 - An existing unmanaged folder with the same name (a skills CLI copy) blocks the install with "conflicts with unmanaged file". `--force` overwrites it. Unrelated unmanaged folders, such as the chezmoi-authored skills, are left alone and listed as untracked.

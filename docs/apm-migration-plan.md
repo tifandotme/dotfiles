@@ -11,7 +11,7 @@ Replace the `skills` CLI with APM everywhere, and let a self-hosted Renovate ope
 | List of third-party user skills and their pins | `dot_apm/apm.yml` in this repo, applied to `~/.apm/apm.yml` by chezmoi         |
 | Deploying user skills to harness folders       | APM, run by a chezmoi `run_onchange_after_` script                             |
 | User lockfile and download cache               | APM, local only (`~/.apm/apm.lock.yaml`, `~/.apm/apm_modules/`); not committed |
-| Hand-written user skills                       | chezmoi, unchanged (`dot_agents/skills/`, `symlink_` entries for Claude)       |
+| Hand-written user skills                       | chezmoi, unchanged (`dot_agents/skills/`)                                      |
 | MCP servers                                    | chezmoi, unchanged (`run_after_06_configure-mcp-servers.sh.tmpl`)              |
 | Secrets                                        | `~/.secrets` as now; APM finds GitHub credentials through `gh auth token`      |
 | Project skills                                 | `apm.yml`, `apm.lock.yaml` and the deployed folders, all committed             |
@@ -22,13 +22,13 @@ No user-scope lockfile is committed. Each entry is pinned to a full commit SHA o
 
 ## Harness targets
 
-| Place              | APM targets                                                                                                                                                          |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| box, user scope    | `agent-skills` (Amp reads `~/.agents/skills`)                                                                                                                        |
-| Mac, user scope    | `agent-skills` and `claude` with `CLAUDE_CONFIG_DIR=~/.config/claude`; then `claude` again with `APM_HOME=~/.apm-hadl` and `CLAUDE_CONFIG_DIR=~/.config/claude-hadl` |
-| `box`              | `agent-skills`; the Claude symlinks were removed on 2026-12-21                                                                                                       |
-| `resume`           | `agent-skills` and `claude`, replacing the tracked `.claude/skills/typst` symlink                                                                                    |
-| `then`, `contacts` | `agent-skills`                                                                                                                                                       |
+| Place              | APM targets                                                     |
+| ------------------ | --------------------------------------------------------------- |
+| box, user scope    | `agent-skills` (Amp reads `~/.agents/skills`)                   |
+| Mac, user scope    | `agent-skills`                                                  |
+| `box`              | `agent-skills`; the Claude symlinks were removed on 2026-12-21  |
+| `resume`           | `agent-skills`; drop the tracked `.claude/skills/typst` symlink |
+| `then`, `contacts` | `agent-skills`                                                  |
 
 Targets stay out of `dot_apm/apm.yml` and are passed with `--target`, so APM never rewrites the chezmoi-managed manifest and the file needs no template.
 
@@ -61,16 +61,8 @@ if ! command -v apm >/dev/null 2>&1; then
 	exit 0
 fi
 
-config_home=${XDG_CONFIG_HOME:-$HOME/.config}
-# {{ if eq .chezmoi.os "darwin" -}}
-# Always set CLAUDE_CONFIG_DIR: without it APM moves its records to ~/.claude/skills.
-CLAUDE_CONFIG_DIR="$config_home/claude" apm install -g --target agent-skills,claude
-mkdir -p "$HOME/.apm-hadl"
-cp "$HOME/.apm/apm.yml" "$HOME/.apm-hadl/apm.yml"
-APM_HOME="$HOME/.apm-hadl" CLAUDE_CONFIG_DIR="$config_home/claude-hadl" apm install -g --target claude
-# {{ else -}}
+# Amp is the only harness on both machines; it reads ~/.agents/skills.
 apm install -g --target agent-skills
-# {{ end -}}
 ```
 
 - `run_onchange_02_install-bun.sh.tmpl`: drop `skills`.
@@ -102,12 +94,12 @@ Run `mise run dotfiles:check`, `chezmoi execute-template`, ShellCheck and `chezm
 
 ### One-time cutover per machine
 
-APM refuses to overwrite a folder it did not write, and on the Mac the Claude folders hold symlinks into `~/.agents/skills`. Writing through those symlinks with `--force` would be unsafe, so delete first:
+APM refuses to overwrite a folder it did not write, so delete the skills CLI copies first. `--force` would also work, but deleting keeps the step explicit:
 
-1. Record the current state: `ls ~/.agents/skills ~/.config/claude*/skills > /tmp/skills-before.txt`, and copy the skills CLI lock.
-2. Remove every folder or symlink the skills CLI lock names from `~/.agents/skills`, `~/.config/claude/skills` and `~/.config/claude-hadl/skills`. Leave the chezmoi-managed names alone.
+1. Record the current state: `ls ~/.agents/skills > /tmp/skills-before.txt`, and copy the skills CLI lock.
+2. Remove every folder the skills CLI lock names from `~/.agents/skills`. Leave the chezmoi-managed names alone. On the Mac, also remove the skills CLI's copies and symlinks from `~/.config/claude/skills` and `~/.config/claude-hadl/skills`; APM does not replace them, because only Amp needs skills.
 3. `chezmoi apply`. Homebrew installs `apm`, chezmoi writes `~/.apm/apm.yml`, and the new script deploys.
-4. Check: `apm list -g` shows every skill as locked. On the Mac, also `APM_HOME=~/.apm-hadl CLAUDE_CONFIG_DIR=~/.config/claude-hadl apm list -g`. Compare names with `/tmp/skills-before.txt`. Expect `ip-as-logo` to become `ip-as-logo-skill`.
+4. Check: `apm list -g` shows every skill as locked. Compare names with `/tmp/skills-before.txt`. Expect `ip-as-logo` to become `ip-as-logo-skill`.
 5. `bun remove -g skills`, then delete `~/.agents/.skill-lock.json` (box) or `~/.local/state/skills/.skill-lock.json` (Mac).
 
 ## Projects
@@ -124,7 +116,7 @@ APM refuses to overwrite a folder it did not write, and on the Mac the Claude fo
 
 ### Order
 
-1. `resume`: lowest risk. One upstream skill (`lucifer1004/claude-skill-typst`, `main`), one hand-written skill, no MCP, used only on the Mac. Replace the tracked `.claude/skills/typst` symlink with the `claude` target. It runs Dependabot for Actions only, so add the box Renovate workflow limited to `["apm"]` and keep Dependabot for Actions. This proves the bot loop on a small repo.
+1. `resume`: lowest risk. One upstream skill (`lucifer1004/claude-skill-typst`, `main`), one hand-written skill, no MCP, used only on the Mac. Delete the tracked `.claude/skills/typst` symlink; Amp reads `.agents/skills`. It runs Dependabot for Actions only, so add the box Renovate workflow limited to `["apm"]` and keep Dependabot for Actions. This proves the bot loop on a small repo.
 2. `box`: 18 upstream skills, already on self-hosted Renovate. Rehearsed in full on a clone. Pin `windmill-cli-docs` to `#v1.913.0` (the current `WINDMILL_VERSION`) and add `{"matchPackageNames": ["windmill-labs/windmill-cli-docs"], "enabled": false}`, so a Windmill bump edits both pins in one commit. Add one line under the JIT index in `AGENTS.md`: upstream skills come from `apm.yml`; add one with `apm install owner/repo/path#ref` and never edit deployed copies. The branch `docs/cloudflare-migration` (Mac `box-cloudflare-migration`) picks this up on its next rebase.
 3. User scope: this repo, box first, then the Mac. Every agent session reads these skills, so it goes after the bot loop works on two repos.
 4. `then`, `contacts`: local only, no remote, lock untracked. `apm install` from a generated manifest, no bot. Or leave the folders as plain files and delete `skills-lock.json`. Either way they stop depending on the CLI.
@@ -139,8 +131,9 @@ APM refuses to overwrite a folder it did not write, and on the Mac the Claude fo
 
 ## Hand-written skills
 
-- User scope: keep them in `dot_agents/skills/` with the per-profile `symlink_` entries. APM leaves unknown folders alone. Moving them to `~/.apm/skills/` would let APM fan them out to every target, but the two Claude profiles carry different sets, so the move would need one source folder per `APM_HOME`. Revisit if a third harness arrives.
-- Projects: keep them as committed folders in `.agents/skills/`. Move them to `.apm/skills/` only when a repo targets more than one harness and the copies need to stay in sync. `resume` is that case for `logging-job-applications`, if Claude should see it.
+- User scope: keep them in `dot_agents/skills/`. APM leaves unknown folders alone. With one target, moving them under `~/.apm/skills/` gains nothing.
+- The `symlink_` entries in `dot_config/claude/skills/` and `dot_config/claude-hadl/skills/` link the authored skills into Claude Code profiles that no dev workflow uses. Removing them, with `.chezmoiremove` entries, is a separate cleanup and not needed for this move.
+- Projects: keep them as committed folders in `.agents/skills/`. Move them to `.apm/skills/` only if a repo ever targets a second harness.
 - A hand-written skill whose name matches an upstream skill blocks the install. That collision is wanted.
 
 ## Update workflow
@@ -157,11 +150,11 @@ APM refuses to overwrite a folder it did not write, and on the Mac the Claude fo
 - User scope, one step: `cp ~/.apm/previous/apm.yml ~/.apm/previous/apm.lock.yaml ~/.apm/ && apm install -g`, or revert the Renovate commit and `chezmoi apply`.
 - User scope, back to the skills CLI: revert the cutover commit (restores `run_onchange_04_install-skills.sh.tmpl` and the `skills` package). Run `apm uninstall -g` for each entry, or delete the APM-deployed folders, then `chezmoi apply`; the old script reinstalls the missing skills.
 - Projects: revert the migration commit. It restores `skills-lock.json` and the old folders together.
-- APM itself: `brew uninstall apm`, then remove `~/.apm`, `~/.apm-hadl` and `~/.apm-local`.
+- APM itself: `brew uninstall apm`, then remove `~/.apm` and `~/.apm-local`.
 
 ## Risks and unknowns
 
-- A missing `CLAUDE_CONFIG_DIR` on a manual `apm install -g` on the Mac moves APM's records to `~/.claude/skills`. Mitigation: run installs only through the chezmoi script, or add a mise task that sets the variables.
+- A manual `apm install -g` without `--target agent-skills` may auto-detect other harness folders, such as `~/.config/claude` on the Mac when `CLAUDE_CONFIG_DIR` is set, and deploy there too. Run installs through the chezmoi script, or add `targets: [agent-skills]` to `dot_apm/apm.yml` if that proves simpler.
 - Renovate found no digest for `cursor/plugins` in the dry run. Check the first real run, and pin by hand if it persists.
 - Untested in a real Actions run: whether the default `renovatebot/github-action` image installs `apm` on demand. If not, set `RENOVATE_BINARY_SOURCE=install` or use the full image.
 - Lockfile compatibility: APM 0.37 to 0.39.1 refuse newer lockfiles. Keep Homebrew `apm` on both machines and `apm-version` in CI moving together, and bump CI first.
@@ -174,7 +167,7 @@ APM refuses to overwrite a folder it did not write, and on the Mac the Claude fo
 
 1. Push a branch of `resume` with the migration and the Renovate workflow. Run the workflow by hand, with the typst pin one commit behind. Confirm Renovate opens a PR with lock and file changes and that the APM CI job passes on it.
 2. On box, regenerate the manifest from the live lock, install it in a fake `HOME`, and compare the result with `~/.agents/skills` (done once on 2026-12-21; repeat right before the cutover).
-3. On the Mac, run the two-profile install in a fake `HOME` with real `CLAUDE_CONFIG_DIR` paths under it, then start Claude Code against that profile and list its skills.
+3. After the box cutover, start a new Amp thread and check that it lists the same skills as before, including `ip-as-logo-skill`.
 
 ## Decisions needed
 
@@ -183,5 +176,5 @@ APM refuses to overwrite a folder it did not write, and on the Mac the Claude fo
 3. Windmill docs: tie `windmill-cli-docs` to `WINDMILL_VERSION` (proposed), or let Renovate move it to the newest tag.
 4. `resume` bot: add self-hosted Renovate for APM only (proposed), or wait for Dependabot.
 5. Local-only repos (`then`, `contacts`): migrate to APM, or freeze as plain folders.
-6. Hand-written user skills: keep them in chezmoi (proposed), or move them under `~/.apm/skills/`.
-7. Tag cooldown: none beyond the weekly schedule, or 3 days for tag updates.
+6. Tag cooldown: none beyond the weekly schedule, or 3 days for tag updates.
+7. Claude Code profile folders on the Mac: stop filling them at cutover (proposed), and later remove the authored-skill `symlink_` entries, or keep the entries.
