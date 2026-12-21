@@ -6,6 +6,7 @@ set -Eeuo pipefail
 if command -v uv &>/dev/null; then
 	desired_uv_tools=(
 		"ruff"
+		"apm-cli"
 	)
 	# {{ if eq .chezmoi.os "darwin" -}}
 	desired_uv_tools+=("claude-artifact-cli")

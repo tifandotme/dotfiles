@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+# chezmoi:template:left-delimiter="# {{" right-delimiter=}}
+
+set -Eeuo pipefail
+
+# Reruns when the manifest changes: # {{ include "dot_apm/apm.yml" | sha256sum }}
+
+# uv installs apm here; the first apply on a fresh host runs before any shell has set PATH.
+export PATH="$HOME/.local/bin:$PATH"
+
+if ! command -v apm >/dev/null 2>&1; then
+	printf '%s\n' 'Skipping user skills: apm is not installed'
+	exit 0
+fi
+
+# Deploys ~/.apm/apm.yml to ~/.agents/skills, removes skills dropped from it, and leaves chezmoi's own skills alone.
+# GITHUB_TOKEN lets it fetch the private tifandotme/skills repo.
+apm install -g
