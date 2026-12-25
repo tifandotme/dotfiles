@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-browser=${BUN_INSTALL:-${XDG_DATA_HOME:-$HOME/.local/share}/bun}/install/global/node_modules/.bin/agent-browser
+browser=${BUN_INSTALL:-${XDG_DATA_HOME:-$HOME/.local/share}/bun}/bin/agent-browser
 slice=box-browser.slice
 
 fail() {
