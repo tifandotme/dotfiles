@@ -9,6 +9,7 @@ import {
   rmdirSync,
   rmSync,
   statfsSync,
+  symlinkSync,
 } from "node:fs";
 import { homedir, hostname, userInfo } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
@@ -541,6 +542,20 @@ const cacheSpecs = [
     owners: /^(go|gopls)$/,
   },
 ];
+// agent-browser points its own bin links into the cache, and a reinstall leaves them dangling.
+function relinkAgentBrowser(install: string) {
+  const launcher = join(install, "global/node_modules/agent-browser/bin/agent-browser.js");
+  if (!existsSync(launcher)) return;
+  for (const link of [
+    join(install, "global/node_modules/.bin/agent-browser"),
+    join(install, "../bin/agent-browser"),
+  ]) {
+    if (existsSync(link) || !lstatSync(link, { throwIfNoEntry: false })?.isSymbolicLink()) continue;
+    rmSync(link, { force: true });
+    symlinkSync(launcher, link);
+    row("relinked", undefined, link, "agent-browser");
+  }
+}
 function cacheReason(
   path: string,
   spec: (typeof cacheSpecs)[number],
@@ -729,7 +744,10 @@ if (apply) {
       if (!rebuilt.ok) {
         failed = true;
         console.error(`Global reinstall failed, run it by hand: ${cache.path}: ${rebuilt.error}`);
-      } else row("cleaned", cache.bytes, cache.path, "global packages reinstalled");
+      } else {
+        row("cleaned", cache.bytes, cache.path, "global packages reinstalled");
+        relinkAgentBrowser(dirname(cache.path));
+      }
     } else row("cleaned", cache.bytes, cache.path, "cache emptied");
     reportSpace("After cache");
   }

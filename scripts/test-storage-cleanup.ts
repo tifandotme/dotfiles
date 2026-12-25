@@ -267,7 +267,13 @@ try {
   }
   const globalInstall = join(home, ".bun/install/global");
   put(join(globalInstall, "package.json"));
+  const launcher = join(globalInstall, "node_modules/agent-browser/bin/agent-browser.js");
+  const agentBrowser = join(home, ".bun/bin/agent-browser");
+  put(launcher);
+  mkdirSync(resolve(agentBrowser, ".."), { recursive: true });
+  symlinkSync(join(cache, "download"), agentBrowser);
   command(["--apply"], { TEST_PROCESSES: "1 node server.js" });
+  assert.equal(realpathSync(agentBrowser), launcher, "a link into the emptied cache must be repointed");
   assert.ok(!existsSync(cache), "a bare node process must not protect the cache");
   assert.ok(
     existsSync(join(globalInstall, "reinstalled")),
