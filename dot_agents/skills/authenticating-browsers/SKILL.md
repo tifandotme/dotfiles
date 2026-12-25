@@ -8,7 +8,7 @@ description: "Reuses site-scoped login seeds with agent-browser on Mac and Box. 
 Load the `agent-browser` skill and run `agent-browser skills get core` before
 browser commands. Use its task-scoped sessions and snapshot workflow.
 
-Use managed headless Chrome on Mac and Box. Open Helium for Agents only for human sign-in or to export a fresh login seed.
+Use a managed headless browser: Helium on the Mac (set in `~/.agent-browser/config.json`), Chrome on Box. Open Helium for Agents only for human sign-in or to export a fresh login seed.
 
 ## Discover available logins
 

@@ -33,6 +33,7 @@ personal/
 Library/LaunchAgents/**
 07_setup-spotify.sh
 .cache/sketchybar
+.agent-browser
 .config/aerospace
 .config/ghostty
 .config/rex
