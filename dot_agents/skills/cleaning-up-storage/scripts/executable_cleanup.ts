@@ -7,6 +7,7 @@ import {
   readdirSync,
   realpathSync,
   rmdirSync,
+  rmSync,
   statfsSync,
 } from "node:fs";
 import { homedir, hostname, userInfo } from "node:os";
@@ -575,6 +576,23 @@ for (const spec of cacheSpecs) {
   );
   if (!reason) caches.push({ spec, path, bytes: Math.max(bytes, 0) });
 }
+heading("OLD AGENT-BROWSER CHROME (highest version is kept)");
+const browsers = join(home, ".agent-browser/browsers");
+const oldChromes = (existsSync(browsers) ? readdirSync(browsers) : [])
+  // A killed download leaves a folder without Chrome; it must not count as the highest version.
+  .filter(
+    (name) =>
+      name.startsWith("chrome-") &&
+      ["chrome", "Google Chrome for Testing.app"].some((bin) => existsSync(join(browsers, name, bin))),
+  )
+  // Numeric: 159.0.8154.112 is newer than .59, although agent-browser itself sorts them as text.
+  .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
+  .slice(0, -1)
+  .map((name) => join(browsers, name));
+for (const path of oldChromes) {
+  const reason = processReason(path, scan);
+  row(reason ? "keep" : "eligible", size(path), path, reason || "superseded");
+}
 heading("DOCKER (report only; unique size, not Docker's reclaimable column)");
 const docker = run("docker", ["system", "df", "-v", "--format", "{{json .}}"], cwd, 60000);
 try {
@@ -714,6 +732,16 @@ if (apply) {
       } else row("cleaned", cache.bytes, cache.path, "global packages reinstalled");
     } else row("cleaned", cache.bytes, cache.path, "cache emptied");
     reportSpace("After cache");
+  }
+  for (const path of oldChromes) {
+    const reason = processReason(path, activity());
+    if (reason) {
+      row("keep", undefined, path, reason);
+      continue;
+    }
+    rmSync(path, { recursive: true, force: true });
+    row("removed", undefined, path, "superseded Chrome");
+    reportSpace("After Chrome");
   }
 } else console.log("Audit only. Nothing removed. Use --apply to clean all eligible items.");
 diskSummary("After");

@@ -276,6 +276,18 @@ try {
   put(join(cache, "download"));
   command(["--apply"], { TEST_DU_FAIL: "1" });
   assert.ok(!existsSync(cache), "a failed size scan must not block cache cleanup");
+  const chrome = (version: string) => join(home, `.agent-browser/browsers/chrome-${version}`);
+  const oldChrome = chrome("159.0.8154.59");
+  const newChrome = chrome("159.0.8154.112");
+  put(join(oldChrome, "chrome"));
+  put(join(newChrome, "chrome"));
+  const partialChrome = chrome("160.0.0.0");
+  put(join(partialChrome, "partial"));
+  command(["--apply"], { TEST_LSOF: `p12\nn${join(oldChrome, "chrome")}` });
+  assert.ok(existsSync(oldChrome), "a running Chrome must survive");
+  command(["--apply"]);
+  assert.ok(!existsSync(oldChrome), "superseded Chrome should be removed");
+  assert.ok(existsSync(newChrome), "highest version must survive, despite sorting first as text");
   put(join(cache, "download"));
   rmSync(cache, { recursive: true });
   const documents = join(home, "Documents");

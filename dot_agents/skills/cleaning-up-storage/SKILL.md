@@ -37,6 +37,8 @@ The helper must confirm every safety check before removal. A failed or unavailab
 
 Clean only the Bun download cache, npm cache, uv cache through `uv cache prune`, and Go build cache, and only when owner-process and open-file checks confirm they are unused. For the Bun and npm caches, an owner is a running package-manager command (`bun|npm|pnpm|yarn|vp install/add/ci/update/dlx/x/create/exec`, `bunx`, `npx`), not any `node` or `bun` process. Cleaning the Bun cache is followed by `bun install --frozen-lockfile` in `install/global`, because installed global packages link into the cache and would dangle. Keep a cache if either check fails or finds use.
 
+Also remove agent-browser's Chrome downloads in `~/.agent-browser/browsers` other than the highest version that contains Chrome, when open-file checks confirm they are unused. This is the one exception to keeping installed versions.
+
 Do not remove installed versions, packages, or the Go module cache. Do not mutate Docker, empty Trash, run Mole, or make production changes. These are outside the standing authorization, even when the target remains unmet.
 
 ## Report
