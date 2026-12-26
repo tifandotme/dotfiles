@@ -1,6 +1,6 @@
 ---
 name: authenticating-browsers
-description: "Reuses site-scoped login seeds with agent-browser on Mac and Box. Use when a headless session needs sign-in, when refreshing a login from Helium for Agents, or when diagnosing Chrome's AppArmor sandbox on Box."
+description: "Reuses site-scoped login seeds with agent-browser on Mac and Box. Use when a headless session needs sign-in, when refreshing a login from Helium for Agents, when driving Helium on the MacBook from Box, or when diagnosing Chrome's AppArmor sandbox on Box."
 ---
 
 # Authenticated browsing
@@ -101,6 +101,21 @@ the Mac and `box`. After reviewing and syncing the encrypted source, run this on
 ```bash
 chezmoi apply --recursive --exclude scripts ~/.config/agent-browser/
 ```
+
+## Drive Helium from Box over SSH
+
+Use this only when the task needs the user's own signed-in browser. Run commands through
+`ssh -o BatchMode=yes macbook 'zsh -s'` with a heredoc that sources `~/.zprofile` and
+`~/.zshrc`, and pass `--cdp 9222 --pin-tab` to `agent-browser`.
+
+- **Bring the tab forward, then snapshot.** Run `tab tN` before every `snapshot`: sites such as
+  Discord ignore clicks in a hidden tab, and switching tabs makes earlier refs stale. If a click
+  still does nothing, focus the element and press Space or Enter.
+- **Open tabs in the existing window.** `window new` opens a signed-out profile.
+- **Reload to confirm a save.** A click that reports `Done` may have changed nothing.
+- **Hand over a visible tab.** Before you ask the user to solve a captcha or approve MFA, bring
+  the tab forward and check that the prompt is on screen. The user is at the same browser, so
+  ask them to leave the tab open.
 
 ## Chrome sandbox
 
