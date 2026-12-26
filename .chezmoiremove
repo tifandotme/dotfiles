@@ -44,6 +44,7 @@ projects/work/.gitconfig
 .config/amp/plugins/twig-worktree.ts
 .local/share/tolaria-mcp
 .agents/skills/journaling
+.agents/skills/scaffolding-js-projects
 Library/Application Support/com.tolaria.app
 .local/bin/bird
 .config/mise/tasks/bird

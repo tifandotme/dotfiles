@@ -1,0 +1,34 @@
+---
+name: setting-up-repos
+description: Sets up repos and GitHub Actions the way Tifan does. Use when creating a repo or project in any language, or when adding or editing a workflow, CI, or Renovate config.
+---
+
+# Setting up repos
+
+Read the file for your task:
+
+- Any workflow or composite action, new or edited: [github-actions.md](github-actions.md).
+- A JavaScript or TypeScript project: [js-projects.md](js-projects.md) for the scaffold, then the steps below.
+
+In an existing repo, its own `AGENTS.md` and workflows win over this skill. Apply the rules to the lines you touch, and report other mismatches instead of fixing them.
+
+## New repo
+
+1. **Create it** under `~/projects/personal/<name>`, private, with default branch `master`.
+2. **Write `AGENTS.md`**: what the repo is for, its commands, and the reasons a reader cannot find in the code.
+3. **Expose commands as `mise` tasks** in `.mise/tasks/<name>`, with a `#MISE description=` header. A JS project keeps its `package.json` scripts instead.
+4. **Pin tool versions** once, in the file that owns them: `mise.toml`, `.node-version`, `package.json`, or `versions.env`.
+5. **Add CI** when the repo has a check or test command. Follow [github-actions.md](github-actions.md).
+6. **Add `renovate.json`** when the repo pins anything, including actions:
+
+   ```json
+   {
+     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+     "extends": ["github>tifandotme/renovate"],
+     "enabledManagers": ["github-actions", "mise"]
+   }
+   ```
+
+   List only the managers the repo uses. The runner in `tifandotme/renovate` finds every `tifandotme` repo that has this file, so the repo needs no Renovate workflow or token. The shared preset already sets the npm release age and action pinning; add a rule only for what differs.
+
+Done when the check command passes locally, the first CI run on `master` is green, and `bunx --package renovate renovate-config-validator renovate.json` passes. Skip the parts that do not apply, and say which.

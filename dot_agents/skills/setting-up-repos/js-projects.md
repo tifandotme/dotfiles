@@ -1,9 +1,4 @@
----
-name: scaffolding-js-projects
-description: Scaffolds new JavaScript or TypeScript projects with `vp create`. Use when creating a new repo, app, library, monorepo, or server.
----
-
-# Scaffolding JS projects
+# JavaScript and TypeScript projects
 
 New projects run on Vite+ (`vp`) and Node. Bun is the package manager everywhere, and the runtime only for HTTP servers (Hono).
 
@@ -11,13 +6,13 @@ New projects run on Vite+ (`vp`) and Node. Bun is the package manager everywhere
 
 1. **Pick the template** from what the project is for:
 
-   | Need                                  | Template                                      |
-   | ------------------------------------- | --------------------------------------------- |
-   | Web app                               | `vite:application`                            |
-   | Publishable package                   | `vite:library`                                |
-   | Several apps or packages in one repo  | `vite:monorepo`                               |
-   | A framework the user names            | its shorthand from `vp create --list`         |
-   | HTTP server                           | `hono` with its Bun template                  |
+   | Need                                 | Template                              |
+   | ------------------------------------ | ------------------------------------- |
+   | Web app                              | `vite:application`                    |
+   | Publishable package                  | `vite:library`                        |
+   | Several apps or packages in one repo | `vite:monorepo`                       |
+   | A framework the user names           | its shorthand from `vp create --list` |
+   | HTTP server                          | `hono` with its Bun template          |
 
 2. **Scaffold** non-interactively:
 
@@ -34,7 +29,6 @@ New projects run on Vite+ (`vp`) and Node. Bun is the package manager everywhere
 3. **Finish the repo files**, in `<dir>`:
 
    ```bash
-   ln -s AGENTS.md CLAUDE.md
    vp env pin lts --target node-version
    printf '[install]\nlinker = "isolated"\nglobalStore = true\n' > bunfig.toml
    rm -rf node_modules && vp install
@@ -52,7 +46,7 @@ New projects run on Vite+ (`vp`) and Node. Bun is the package manager everywhere
    - `vp install` from a clean `node_modules` passes.
    - The project's own checks pass, as its `package.json` scripts define them: `vp run ready` in a monorepo; otherwise `vp check`, `vp test` when the template ships tests, and `vp run build` (a library builds with `vp pack`, an app with `tsc && vp build`).
    - `jq -r .devEngines.packageManager.name package.json` prints `bun`.
-   - `.node-version`, `bunfig.toml`, `AGENTS.md`, and the `CLAUDE.md` symlink exist.
+   - `.node-version`, `bunfig.toml`, and `AGENTS.md` exist.
 
 ## Running code
 
