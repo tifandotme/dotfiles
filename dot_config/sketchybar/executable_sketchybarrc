@@ -49,14 +49,12 @@ GHOST=(
 
 # --------------- LEFT
 
-sketchybar --add event aerospace_workspace_change
-
-workspaces=$(aerospace list-workspaces --all)
-first_workspace=$(echo "$workspaces" | head -n 1)
-last_workspace=$(echo "$workspaces" | tail -n 1)
+workspaces=$(rift-cli query workspaces | jq -r '.[] | "\(.index) \(.name)"')
+first_workspace=$(head -n 1 <<<"$workspaces" | cut -d' ' -f2)
+last_workspace=$(tail -n 1 <<<"$workspaces" | cut -d' ' -f2)
 
 # without setting icon.width, focused and unfocused icon will cause layout shift
-for sid in $workspaces; do
+while read -r index sid; do
 	sketchybar --add item space."$sid" left \
 		--set space."$sid" \
 		icon.width=20 \
@@ -67,15 +65,24 @@ for sid in $workspaces; do
 		icon.drawing=on \
 		background.drawing=off \
 		icon="$(echo "$sid" | cut -d'_' -f1)" \
-		icon.font="SF Mono:Semibold:12.5" \
-		click_script="aerospace workspace $sid" \
-		background.corner_radius=0 \
-		script="$CONFIG_DIR/plugins/aerospace.sh $sid" \
-		--subscribe space."$sid" aerospace_workspace_change
-done
+		icon.font="SF Mono:Bold:12.5" \
+		label.font="sketchybar-app-font:Regular:12.0" \
+		label.y_offset=-1 \
+		click_script="rift-cli execute workspace switch $index" \
+		background.corner_radius=0
+done <<<"$workspaces"
 
 sketchybar --set space."$first_workspace" padding_left=8
 sketchybar --set space."$last_workspace" padding_right=8
+
+# One hidden item refreshes all workspace items; Rift triggers the event (see rift/config.toml).
+sketchybar --add event rift_workspaces_changed
+sketchybar --add item rift left \
+	--set rift \
+	drawing=off \
+	updates=on \
+	script="$PLUGIN_DIR/rift.sh" \
+	--subscribe rift rift_workspaces_changed
 
 sketchybar --add bracket spaces '/space\..*/' \
 	--set spaces \
@@ -300,14 +307,14 @@ sketchybar --add item caffeinate right \
 	script="$PLUGIN_DIR/caffeinate.sh" \
 	--subscribe caffeinate caffeinate_toggle
 
-sketchybar --add event send_message
-sketchybar --add event hide_message
-sketchybar --add item aerospace_mode right \
-	--set aerospace_mode \
+sketchybar --add event rift_mode_changed
+sketchybar --add item rift_mode right \
+	--set rift_mode \
 	"${GHOST[@]}" \
 	drawing=off \
-	script="$PLUGIN_DIR/aerospace_mode.sh" \
-	--subscribe aerospace_mode send_message hide_message
+	updates=on \
+	script="$PLUGIN_DIR/rift_mode.sh" \
+	--subscribe rift_mode rift_mode_changed
 
 # ------------------------------------------------------------------------------
 

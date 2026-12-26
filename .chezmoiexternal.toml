@@ -23,4 +23,20 @@ type = "archive"
 url = "https://github.com/kosuketut/tinycast-screenshot-search/releases/download/v1.2.0/screenshot-search.zip"
 checksum.sha256 = "c5e6a4b18a8c29b4274e9cc378d4a6c3560fe98be84013b05aa969c354538c6a"
 
+# Rift is pinned here because its Homebrew formula only offers the latest release.
+["Applications/Rift.app"]
+type = "archive"
+url = "https://github.com/acsandmann/rift/releases/download/v0.9.4/rift-app-universal-macos-0.9.4.tar.gz"
+checksum.sha256 = "ec9fd38f55ab03266e415c7d8cf6842e4d55239eb9887fbe24c07b57e0d36192"
+exact = true
+stripComponents = 1
+include = ["Rift.app/**"]
+
+[".local/bin/rift-cli"]
+type = "archive-file"
+url = "https://github.com/acsandmann/rift/releases/download/v0.9.4/rift-app-universal-macos-0.9.4.tar.gz"
+checksum.sha256 = "ec9fd38f55ab03266e415c7d8cf6842e4d55239eb9887fbe24c07b57e0d36192"
+path = "rift-cli"
+executable = true
+
 # {{ end -}}

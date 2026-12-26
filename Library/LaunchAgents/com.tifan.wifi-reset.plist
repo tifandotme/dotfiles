@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>Label</key>
+    <string>com.tifan.wifi-reset</string>
+    <key>ProgramArguments</key>
+    <array>
+      <!-- Wi-Fi does not always connect after login until it is turned off and on. -->
+      <string>/bin/sh</string>
+      <string>-c</string>
+      <string>/bin/sleep 15
+/usr/sbin/networksetup -setairportpower en0 off
+/bin/sleep 1
+/usr/sbin/networksetup -setairportpower en0 on</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+  </dict>
+</plist>

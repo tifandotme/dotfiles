@@ -27,6 +27,7 @@ docs/
 10_build-amp-runners-app.sh
 10_load-amp-runners.sh
 10_load-bird-refresh.sh
+10_load-rift.sh
 work/
 personal/
 .zprofile
@@ -34,7 +35,7 @@ Library/LaunchAgents/**
 07_setup-spotify.sh
 .cache/sketchybar
 .agent-browser
-.config/aerospace
+.config/rift
 .config/ghostty
 .config/rex
 .config/infat

@@ -1,0 +1,130 @@
+[settings]
+animate = true
+default_disable = false
+focus_follows_mouse = false
+mouse_follows_focus = false
+mouse_hides_on_focus = false
+auto_switch_workspace_on_activation = true
+auto_focus_blacklist = []
+# Subscriptions live in the Rift process, so they are registered on every start.
+# sh receives the event JSON as $0 and ignores it.
+run_on_start = [
+  "rift-cli subscribe cli --event workspace_changed --command sh --args -c --args 'sketchybar --trigger rift_workspaces_changed'",
+  "rift-cli subscribe cli --event windows_changed --command sh --args -c --args 'sketchybar --trigger rift_workspaces_changed'",
+  "rift-cli subscribe cli --event binding_mode_changed --command sh --args -c --args 'sketchybar --trigger rift_mode_changed MODE=\"$RIFT_BINDING_MODE\"'",
+  "sketchybar",
+]
+hot_reload = true
+
+[settings.layout]
+mode = "traditional"
+
+[settings.layout.stack]
+stack_offset = 30.0
+default_orientation = "horizontal"
+
+[settings.layout.gaps.outer]
+top = 30
+left = 7
+bottom = 7
+right = 7
+
+[settings.layout.gaps.inner]
+horizontal = 7
+vertical = 7
+
+[settings.ui.stack_line]
+enabled = false
+
+[virtual_workspaces]
+mode = "global"
+enabled = true
+default_workspace_count = 8
+default_workspace = 2
+auto_assign_windows = true
+preserve_focus_per_workspace = true
+reapply_app_rules_on_title_change = true
+workspace_names = ["0_misc", "1_browser_personal", "2_dev_personal", "3_browser_work", "4_dev_work", "5_terminal", "6_notes", "7_aux"]
+app_rules = [
+  { app_id = "net.imput.helium", workspace = "1_browser_personal", floating = false },
+  { app_id = "net.imput.helium.work", workspace = "3_browser_work", floating = false },
+  { app_id = "net.imput.helium.foragents", workspace = "7_aux", floating = false },
+  { app_id = "net.imput.helium.extra", workspace = "0_misc", floating = false },
+  { app_id = "com.github.Electron", workspace = "2_dev_personal" },
+  { app_id = "com.microsoft.VSCode", workspace = "2_dev_personal" },
+  { app_id = "com.todesktop.230313mzl4w4u92", workspace = "2_dev_personal" },
+  { app_id = "com.ampcode.amp.macos", title_regex = " — tifan-hadl$", workspace = "4_dev_work" },
+  { app_id = "com.ampcode.amp.macos", workspace = "2_dev_personal" },
+  { app_id = "com.anthropic.claudefordesktop", workspace = "2_dev_personal" },
+  { app_id = "com.anthropic.claudefordesktop.hadl", workspace = "4_dev_work" },
+  { app_id = "org.RedisLabs.RedisInsight-V2", workspace = "2_dev_personal" },
+  { app_id = "com.tinyapp.TablePlus", workspace = "2_dev_personal" },
+  { app_id = "com.mitchellh.ghostty", workspace = "5_terminal" },
+  { app_id = "com.superlogical.rex", workspace = "5_terminal" },
+  { app_id = "com.apple.Terminal", workspace = "5_terminal" },
+  { app_id = "md.obsidian", workspace = "6_notes" },
+  { app_id = "net.dannote.open-pencil", workspace = "7_aux" },
+  { app_id = "com.mojang.minecraft", workspace = "0_misc" },
+  { app_id = "com.mojang.minecraftlauncher", workspace = "0_misc" },
+  { title_substring = "Minecraft", workspace = "0_misc" },
+  { app_id = "net.whatsapp.WhatsApp", workspace = "0_misc" },
+  { app_id = "com.hnc.Discord", workspace = "0_misc" },
+  { app_id = "com.tinyspeck.slackmacgap", workspace = "0_misc" },
+  { app_id = "com.linear", workspace = "0_misc" },
+  { app_id = "com.colliderli.iina", workspace = "0_misc", floating = true },
+  { app_id = "com.apple.Preview", workspace = "0_misc" },
+  { app_id = "com.apple.iBooksX", workspace = "0_misc" },
+  { app_id = "com.spotify.client", workspace = "0_misc" },
+  { app_id = "com.apple.Music", workspace = "0_misc" },
+  { app_id = "org.m0k.transmission", workspace = "0_misc" },
+  { app_id = "notion.id", workspace = "0_misc" },
+  { app_id = "com.apple.systempreferences", floating = true },
+  { app_id = "net.mullvad.vpn", floating = true },
+  { app_id = "com.apple.AppStore", floating = true },
+  { app_id = "org.openvpn.client.app", floating = true },
+  { app_id = "com.apple.Stickies", floating = true },
+]
+
+[keys]
+"Alt + Enter" = "toggle_window_floating"
+"Alt + Period" = "toggle_orientation"
+"Alt + Comma" = "toggle_stack"
+"Alt + Shift + H" = { move_focus = "left" }
+"Alt + Shift + J" = { move_focus = "down" }
+"Alt + Shift + K" = { move_focus = "up" }
+"Alt + Shift + L" = { move_focus = "right" }
+"Alt + Shift + Minus" = { resize_window_shrink = "smart" }
+"Alt + Shift + Equal" = { resize_window_grow = "smart" }
+"Alt + Shift + 0" = "balance"
+# Block "Hide" and "Hide Others". Rift rejects empty commands, so re-enter the default mode instead.
+"Meta + H" = { binding_mode = "default" }
+"Meta + Alt + H" = { binding_mode = "default" }
+"Meta + Backquote" = { switch_to_workspace = 0 }
+"Meta + 1" = { switch_to_workspace = 1 }
+"Meta + 2" = { switch_to_workspace = 2 }
+"Meta + 3" = { switch_to_workspace = 3 }
+"Meta + 4" = { switch_to_workspace = 4 }
+"Meta + 5" = { switch_to_workspace = 5 }
+"Meta + 6" = { switch_to_workspace = 6 }
+"Meta + 7" = { switch_to_workspace = 7 }
+"Meta + Shift + Backquote" = { move_window_to_workspace = { workspace = 0, follow = true } }
+"Meta + Shift + 1" = { move_window_to_workspace = { workspace = 1, follow = true } }
+"Meta + Shift + 2" = { move_window_to_workspace = { workspace = 2, follow = true } }
+"Meta + Shift + 3" = { move_window_to_workspace = { workspace = 3, follow = true } }
+"Meta + Shift + 4" = { move_window_to_workspace = { workspace = 4, follow = true } }
+"Meta + Shift + 5" = { move_window_to_workspace = { workspace = 5, follow = true } }
+"Meta + Shift + 6" = { move_window_to_workspace = { workspace = 6, follow = true } }
+"Meta + Shift + 7" = { move_window_to_workspace = { workspace = 7, follow = true } }
+"Meta + Shift + Quote" = { binding_mode = "move" }
+
+[binding_modes.move]
+"H" = { move_node = "left" }
+"J" = { move_node = "down" }
+"K" = { move_node = "up" }
+"L" = { move_node = "right" }
+"Shift + H" = { join_window = "left" }
+"Shift + J" = { join_window = "down" }
+"Shift + K" = { join_window = "up" }
+"Shift + L" = { join_window = "right" }
+"Escape" = { binding_mode = "default" }
+"Enter" = { binding_mode = "default" }

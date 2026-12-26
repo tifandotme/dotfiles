@@ -65,3 +65,8 @@ Library/LaunchAgents/com.tifan.bird-refresh.plist
 .config/claude/skills/rex
 .config/claude/skills/sharing-public-files
 .config/claude/skills/writing-in-my-voice
+.config/aerospace
+Library/LaunchAgents/com.tifan.aerospace.plist
+.config/sketchybar/plugins/aerospace.sh
+.config/sketchybar/plugins/aerospace_mode.sh
+.config/sketchybar/plugins/icons.sh
