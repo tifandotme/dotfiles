@@ -19,7 +19,7 @@ journalctl --user -u notes-drive-sync -n 20 --no-pager
 ## Re-authorize box
 
 1. On the MacBook, read `client_id` and `client_secret` from box: `ssh box-tailnet "rg '^client_' ~/.config/rclone/rclone.conf"`.
-2. On the MacBook, run `rclone authorize drive <client_id> <client_secret>` and approve in the signed-in browser. The Google consent screen is in Testing mode, so click through "Google hasn't verified this app".
+2. On the MacBook, run `rclone authorize drive <client_id> <client_secret>` and approve in the signed-in browser. The app is unverified, so click through "Google hasn't verified this app".
 3. Replace the `token = ...` line in box's `rclone.conf` with the printed JSON, then run `rclone lsf gdrive: --max-depth 1` on box.
 
 ## Moving the vault
@@ -29,6 +29,6 @@ journalctl --user -u notes-drive-sync -n 20 --no-pager
 3. Update the path in the units, `notes-drive-watch`, the MCP setup scripts and the Amp settings (`rg second-brain`).
 4. Run `rclone bisync gdrive: ~/second-brain --resync` once on box.
 
-## Known risk
+## Publishing status
 
-In Testing mode Google expires refresh tokens after 7 days, so box's sync fails until step "Re-authorize box" is repeated. The consent screen's "Publish app" button stayed disabled (cause unknown; it may need a privacy policy link). Publishing at https://console.cloud.google.com/auth/audience?project=opportune-iris-518100-g7 removes the expiry.
+The OAuth app must stay **In production** on the [Audience page](https://console.cloud.google.com/auth/audience?project=opportune-iris-518100-g7). In Testing mode, Google expires refresh tokens after 7 days.
