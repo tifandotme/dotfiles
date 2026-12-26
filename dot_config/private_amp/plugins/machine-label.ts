@@ -14,8 +14,12 @@ export default function (amp: PluginAPI) {
   amp.on("agent.start", (event, ctx) => {
     void (async () => {
       const labels = await ctx.thread.labels();
-      const others = labels.filter((label) => !machines.includes(label));
-      await ctx.thread.setLabels([...others, machine]);
+      // Rewrite all labels only to drop the other machine's, so a label added meanwhile survives.
+      if (labels.some((label) => label !== machine && machines.includes(label))) {
+        await ctx.thread.setLabels([...labels.filter((label) => !machines.includes(label)), machine]);
+      } else {
+        await ctx.thread.addLabels([machine]);
+      }
     })().catch((error) => {
       amp.logger.log(`machine-label: failed for ${event.thread.id}: ${error}`);
     });
