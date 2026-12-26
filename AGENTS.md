@@ -27,7 +27,7 @@ brew "starship"
 
 # Applies only to the main macOS machine:
 # {{ if eq .chezmoi.os "darwin" -}}
-cask "abue-ammar/tinycast/tinycast"
+cask "tinycast"
 # {{- end }}
 
 # Applies only to the Ubuntu VPS named box:
