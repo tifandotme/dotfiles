@@ -45,6 +45,17 @@ auto_assign_windows = true
 preserve_focus_per_workspace = true
 reapply_app_rules_on_title_change = true
 workspace_names = ["0_misc", "1_browser_personal", "2_dev_personal", "3_browser_work", "4_dev_work", "5_terminal", "6_notes", "7_aux"]
+# 7_aux lives on the MacBook panel, the rest on the monitor above it. With one display, all stay there.
+workspace_rules = [
+  { workspace = 0, display = "top" },
+  { workspace = 1, display = "top" },
+  { workspace = 2, display = "top" },
+  { workspace = 3, display = "top" },
+  { workspace = 4, display = "top" },
+  { workspace = 5, display = "top" },
+  { workspace = 6, display = "top" },
+  { workspace = 7, display = "builtin" },
+]
 app_rules = [
   { app_id = "net.imput.helium", workspace = "1_browser_personal", floating = false },
   { app_id = "net.imput.helium.work", workspace = "3_browser_work", floating = false },
