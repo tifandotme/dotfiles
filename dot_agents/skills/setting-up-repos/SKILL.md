@@ -8,7 +8,7 @@ description: Sets up repos and GitHub Actions the way Tifan does. Use when creat
 Read the file for your task:
 
 - Any workflow or composite action, new or edited: [github-actions.md](github-actions.md).
-- A JavaScript or TypeScript project: [js-projects.md](js-projects.md) for the scaffold, then the steps below.
+- A JavaScript or TypeScript project, even a single script: read [js-projects.md](js-projects.md) before you create any file, then follow the steps below.
 
 In an existing repo, its own `AGENTS.md` and workflows win over this skill. Apply the rules to the lines you touch, and report other mismatches instead of fixing them.
 

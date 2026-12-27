@@ -52,6 +52,9 @@ step 'Neovim markdown preview lifecycle' nvim --headless -u NONE -l scripts/test
 step 'Ship prompts render' bash -c 'chezmoi execute-template <ship-prompts/note.md.tmpl >/dev/null'
 step 'Mise task references' mise run dotfiles:check:task-refs
 # --force: a drifted target must not open a TTY prompt, which agents cannot answer.
-step 'chezmoi apply --dry-run' chezmoi apply --dry-run --force
+# Own state file: a running `chezmoi apply` holds the lock on the real one.
+state=$(mktemp -d)
+trap 'rm -rf "$state"' EXIT
+step 'chezmoi apply --dry-run' chezmoi --persistent-state "$state/state.boltdb" apply --dry-run --force
 
 exit "$failed"
