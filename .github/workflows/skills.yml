@@ -1,0 +1,46 @@
+name: Agent skills
+
+# Installs the user skills in an empty folder, because one skill removed
+# upstream makes `apm install -g` fail on every machine.
+on:
+  pull_request:
+    paths: [dot_apm/apm.yml, .github/workflows/skills.yml]
+  push:
+    branches: [master]
+    paths: [dot_apm/apm.yml, .github/workflows/skills.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skills-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  apm:
+    name: APM
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: microsoft/apm-action@64544310be26812256300543071bfbaa8bc93aad # v1.12.0
+        with:
+          setup-only: true
+          apm-version: "1.0.2"
+
+      # Read-only deploy key for the private tifandotme/skills repo.
+      - name: Allow access to private skills
+        env:
+          SKILLS_DEPLOY_KEY: ${{ secrets.SKILLS_DEPLOY_KEY }}
+        run: |
+          install -m 600 /dev/null "$RUNNER_TEMP/key"
+          printf '%s\n' "$SKILLS_DEPLOY_KEY" >"$RUNNER_TEMP/key"
+          git config --global url."git@github.com:tifandotme/skills".insteadOf "https://github.com/tifandotme/skills"
+          echo "GIT_SSH_COMMAND=ssh -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" >>"$GITHUB_ENV"
+
+      - name: Install every skill
+        run: |
+          mkdir "$RUNNER_TEMP/skills"
+          cp dot_apm/apm.yml "$RUNNER_TEMP/skills/"
+          cd "$RUNNER_TEMP/skills"
+          apm install
