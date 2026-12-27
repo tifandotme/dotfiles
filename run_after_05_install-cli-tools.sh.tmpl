@@ -25,8 +25,9 @@ if ! command -v claude >/dev/null 2>&1; then
 fi
 # {{ end -}}
 
-# {{ if eq .chezmoi.os "darwin" -}}
-# The Homebrew cask lags the installer; terminal-browser upgrades itself.
+# {{ if or (eq .chezmoi.os "darwin") (eq .chezmoi.hostname "box") -}}
+# Draws the Neovim markdown preview in a Rex pane. It upgrades itself.
+# The Homebrew cask lags the installer, so use the installer on macOS too.
 # Skip its setup step, which writes agent skills and terminal settings.
 if ! command -v terminal-browser >/dev/null 2>&1; then
 	printf '%s\n' 'Installing terminal-browser'
