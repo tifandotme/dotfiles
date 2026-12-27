@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>tifandotme/renovate"],
-  "enabledManagers": ["apm"],
+  "enabledManagers": ["apm", "github-actions", "custom.regex"],
   "apm": { "managerFilePatterns": ["/^dot_apm/apm\\.yml$/"] }
 }
