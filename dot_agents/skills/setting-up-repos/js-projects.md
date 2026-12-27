@@ -41,6 +41,20 @@ New projects run on Vite+ (`vp`) and Node. Bun is the package manager everywhere
 
    With the global store, every project shares one copy of each package. A tool that patches files inside `node_modules` patches them for every project; give such a tool its own store (`globalStore = false`) and say why in the comment.
 
+   Replace the generated `fmt: {}` in `vite.config.ts` with the format settings `tifandotme/tifan.me` uses, then run `vp check --fix`. Add `ignorePatterns` for generated files.
+
+   ```ts
+   fmt: {
+     semi: false,
+     useTabs: false,
+     tabWidth: 2,
+     printWidth: 100,
+     sortImports: {
+       newlinesBetween: true,
+     },
+   },
+   ```
+
 4. **Verify.** Done when all of these hold in `<dir>`:
 
    - `vp install` from a clean `node_modules` passes.
