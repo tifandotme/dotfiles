@@ -270,7 +270,7 @@ cask "figma"      # Figma desktop app (Hadl design source)
 cask "ghostty" # Terminal emulator with GPU acceleration
 
 # Keyboard remapping
-brew "kanata" # Cross-platform keyboard remapper
+brew "kanata", pin: true # Cross-platform keyboard remapper; to upgrade: `brew unpin kanata && brew upgrade kanata && brew pin kanata`, then remove and re-add it in Input Monitoring and Accessibility
 
 # Keyboard firmware
 cask "qmk-toolbox" # Toolbox companion for QMK Firmware
