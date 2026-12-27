@@ -1,0 +1,12 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+
+# Install the keyboard driver kanata needs. chezmoi downloads it (.chezmoiexternal.toml).
+# shortcut: expects both LaunchDaemons to exist, set them up here before using a new Mac.
+set -Eeuo pipefail
+
+sudo installer -pkg "$HOME/.cache/karabiner-driver-8.0.0.pkg" -target /
+sudo /Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager forceActivate
+sudo launchctl kickstart -k system/org.pqrs.Karabiner-VirtualHIDDevice-Daemon
+sudo launchctl kickstart -k system/homebrew.mxcl.kanata
+{{ end -}}

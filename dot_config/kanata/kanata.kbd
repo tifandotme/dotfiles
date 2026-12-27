@@ -1,7 +1,22 @@
+;; After editing: chezmoi apply && sudo launchctl kickstart -k system/homebrew.mxcl.kanata
+;; Only the built-in keyboard: the Corne has its own firmware layout.
+(defcfg
+  macos-dev-names-include ("Apple Internal Keyboard / Trackpad")
+)
+
 (defsrc
-  caps fn lctl
+  caps fn lctl  h j k l  m ,  spc
+)
+
+;; Tap caps for escape, hold it for the Corne's arrow layer; hold + space toggles caps lock.
+(defalias
+  cap (tap-hold-release 200 200 esc (layer-while-held nav))
 )
 
 (deflayer base
-  (tap-hold 200 200 esc caps) lctl fn
+  @cap lctl fn  h j k l  m ,  spc
+)
+
+(deflayer nav
+  _ _ _  left down up rght  end home  caps
 )

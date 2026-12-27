@@ -39,4 +39,10 @@ checksum.sha256 = "ec9fd38f55ab03266e415c7d8cf6842e4d55239eb9887fbe24c07b57e0d36
 path = "rift-cli"
 executable = true
 
+# Must match the driver version in kanata's docs/setup-macos.md; run_onchange_after_14 installs it.
+[".cache/karabiner-driver-8.0.0.pkg"]
+type = "file"
+url = "https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/download/v8.0.0/Karabiner-DriverKit-VirtualHIDDevice-8.0.0.pkg"
+checksum.sha256 = "0d412ea49613b70a981d816461dc3019b84a9659fde0a156939697283a61a7ac"
+
 # {{ end -}}
