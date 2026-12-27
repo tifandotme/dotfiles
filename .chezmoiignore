@@ -38,6 +38,7 @@ Library/LaunchAgents/**
 .config/rift
 .config/ghostty
 .config/rex
+.local/bin/rex
 .config/infat
 .config/finicky
 .config/kanata
