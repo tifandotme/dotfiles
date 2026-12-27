@@ -363,6 +363,7 @@ if not vim.g.mini_clue_configured then
       { mode = "n", keys = "t", desc = "+Buffers" },
       { mode = { "n", "x" }, keys = "<Leader>f", desc = "+Files" },
       { mode = "n", keys = "<Leader>m", desc = "+Markdown" },
+      { mode = "n", keys = "<Leader>y", desc = "+Copy path" },
     },
     window = {
       delay = 0,
@@ -561,6 +562,18 @@ map("n", "<Tab>", "<cmd>bnext<cr>", key_opts("Next buffer"))
 map("n", "<S-Tab>", "<cmd>bprevious<cr>", key_opts("Previous buffer"))
 
 -- Files
+-- Second letter matches Yazi's c-prefixed copy keys.
+for key, copy in pairs({
+  c = { "", "Copy full path" },
+  d = { ":h", "Copy folder path" },
+  f = { ":t", "Copy file name" },
+  n = { ":t:r", "Copy name without extension" },
+}) do
+  map("n", "<leader>y" .. key, function()
+    buffers.copy_path(copy[1])
+  end, key_opts(copy[2]))
+end
+
 if not is_box then
   local function outline_symbols()
     require("mini.extra").pickers.lsp({ scope = "document_symbol" })
