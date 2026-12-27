@@ -10,15 +10,11 @@ dependencies:
     - blader/humanizer/skills/humanizer#772ddef05eaca885ea74a24eb3ff56c96a200a3b # main
     - cursor/plugins/cursor-team-kit/skills/thermo-nuclear-code-quality-review#3f7f415a493a0d5d42c8a178469f0146e8e7f6a1 # main
     - emilkowalski/skills/skills/animate-expo#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
-    - emilkowalski/skills/skills/animate#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
-    - emilkowalski/skills/skills/animation-performance#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
     - emilkowalski/skills/skills/break-ui#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
-    - emilkowalski/skills/skills/find-animation-opportunities#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
+    - emilkowalski/skills/skills/emil-design-eng#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
     - emilkowalski/skills/skills/gestures#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
     - emilkowalski/skills/skills/improve-animations#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
     - emilkowalski/skills/skills/mobile-native#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
-    - emilkowalski/skills/skills/remove-animations#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
-    - emilkowalski/skills/skills/review-animations#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
     - github/gh-stack/skills/gh-stack#80b6d6e910cc1b7eaa26b961d7721ade21084fed # main
     - jakubkrehel/make-interfaces-feel-better/skills/make-interfaces-feel-better#9aa32c09fcc396e1bbcab01ab43eb25a7434f12d # main
     - jakubkrehel/skills/skills/better-accessibility#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
