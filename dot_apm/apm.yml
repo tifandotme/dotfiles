@@ -59,7 +59,7 @@ dependencies:
     - s1dashu/ip-as-logo-skill#1799de747f2b4e8b66cf8d9ac1055c7b7f79c2b7 # main
     - slidevjs/slidev/skills/slidev#d6246eaf5087668cffa4756c9efa723a64fe4e96 # main
     - softaworks/agent-toolkit/skills/writing-clearly-and-concisely#3027f20f3181758385a1bb8c022d4041dfb4de84 # main
-    - tifandotme/skills/react-best-practices#a0006c933afb3cdd6c2e5d2d71a3520b84fda0aa # main
-    - tifandotme/skills/typescript-best-practices#a0006c933afb3cdd6c2e5d2d71a3520b84fda0aa # main
+    - tifandotme/skills/accessing-hadl-dbs#3c4596d1e9e4ad04e4fa3da8d4c6debc5e171f32 # main
+    - tifandotme/skills/writing-in-my-voice#3c4596d1e9e4ad04e4fa3da8d4c6debc5e171f32 # main
     - warpdotdev/common-skills/.agents/skills/skill-doctor#9b5c6382de5459fcb7aeb9a8de4aa9bb9a821e9d # main
     - wshobson/agents/plugins/shell-scripting/skills/bash-defensive-patterns#6bd882757248cbe78282d8625b61fec169bf3045 # main
