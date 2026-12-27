@@ -12,6 +12,7 @@ ship-prompts/
 AGENTS.md
 CLAUDE.md
 .config/nvim/AGENTS.md
+.config/kanata/AGENTS.md
 .config/sketchybar/AGENTS.md
 .agents/AGENTS.content*
 .agents/AGENTS.shared*
