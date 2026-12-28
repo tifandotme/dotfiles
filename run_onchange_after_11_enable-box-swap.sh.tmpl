@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+# chezmoi:template:left-delimiter="# {{" right-delimiter="}}"
+# {{ if eq .chezmoi.hostname "box" -}}
+# 4 GiB of swap for memory spikes, used only when memory runs short. The runners' share is
+# MemorySwapMax in box-agents-autostart.service.
+set -Eeuo pipefail
+
+if ! grep -qx /swapfile <<<"$(swapon --show=NAME --noheadings)"; then
+	sudo fallocate -l 4G /swapfile
+	sudo chmod 600 /swapfile
+	sudo mkswap /swapfile
+	sudo swapon /swapfile
+fi
+grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
+sudo systemctl daemon-reload
+echo 'vm.swappiness = 10' | sudo tee /etc/sysctl.d/99-swap.conf >/dev/null
+sudo sysctl -q -p /etc/sysctl.d/99-swap.conf
+# {{ end -}}

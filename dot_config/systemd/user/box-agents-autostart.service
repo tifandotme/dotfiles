@@ -8,6 +8,8 @@ OOMPolicy=continue
 # Shared by both runners and all their threads. The box repo's AGENTS.md ("Memory budget")
 # plans containers around this value, so change both together.
 MemoryMax=6G
+# run_onchange_after_11_enable-box-swap.sh.tmpl adds the swap file.
+MemorySwapMax=2G
 Environment="PATH=%h/.local/bin:/home/linuxbrew/.linuxbrew/bin:/usr/local/bin:/usr/bin:/bin"
 # zsh reads .zshenv, which sources ~/.secrets for the personal AMP_API_KEY.
 ExecStart=/home/linuxbrew/.linuxbrew/bin/zsh -c "mise run --quiet --raw agents:start personal"
