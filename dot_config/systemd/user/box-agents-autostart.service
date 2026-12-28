@@ -3,6 +3,8 @@ Description=Start Box Amp runners in tmux
 
 [Service]
 Type=oneshot
+# One process killed for lack of memory must not stop both runners.
+OOMPolicy=continue
 Environment="PATH=%h/.local/bin:/home/linuxbrew/.linuxbrew/bin:/usr/local/bin:/usr/bin:/bin"
 # zsh reads .zshenv, which sources ~/.secrets for the personal AMP_API_KEY.
 ExecStart=/home/linuxbrew/.linuxbrew/bin/zsh -c "mise run --quiet --raw agents:start personal"
