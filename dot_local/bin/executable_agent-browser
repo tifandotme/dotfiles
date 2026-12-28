@@ -77,7 +77,8 @@ open_slice() {
 }
 
 # Lock this session's slot on fd 8, or else a free one. Holding fd 9, so two
-# commands cannot claim the same slot.
+# commands cannot claim the same slot. Returns 1 while this session's own slot
+# is busy, and 2 when both slots belong to other sessions.
 claim_slot() {
 	local n
 	for n in 1 2; do
@@ -101,7 +102,7 @@ claim_slot() {
 		fi
 		exec 8>&-
 	done
-	return 1
+	return 2
 }
 
 deadline=$((SECONDS + 30))
@@ -123,7 +124,13 @@ while :; do
 
 	open_slice "$slice.slice" 4294967296
 	root=$group
-	if ! claim_slot; then
+	claimed=0
+	claim_slot || claimed=$?
+	if ((claimed)); then
+		# No slot is this session's, so there is nothing to close.
+		if ((claimed == 2)) && [[ -z $pid ]]; then
+			case $command in close | quit | exit) exit 0 ;; esac
+		fi
 		exec 8>&-
 		flock -u 9
 		sleep 0.2

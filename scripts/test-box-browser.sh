@@ -60,6 +60,8 @@ done
 
 # A second session runs beside the first; a third waits for a free slot.
 b open 'data:text/html,<title>Second</title>'
+# With both slots taken, closing a session that is not running returns at once.
+timeout 10 bash "$shim" --session idle close
 grep -Fq "0::$(group_of $BOX_BROWSER_SLICE-2.slice)/" "/proc/$(b session info --json | jq -re '.data.pid')/cgroup"
 c open 'data:text/html,<title>Third</title>' >"$scratch/waiter" 2>&1 &
 waiter=$!
