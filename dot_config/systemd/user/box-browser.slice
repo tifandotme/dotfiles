@@ -2,5 +2,5 @@
 Description=Shared memory budget for Box browser sessions
 
 [Slice]
-MemoryMax=1G
+MemoryMax=4G
 MemorySwapMax=0

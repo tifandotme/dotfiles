@@ -2,7 +2,9 @@
 set -Eeuo pipefail
 
 browser=${BUN_INSTALL:-${XDG_DATA_HOME:-$HOME/.local/share}/bun}/bin/agent-browser
-slice=box-browser.slice
+# Two sessions run at once, each in its own child slice with its own cap. The
+# parent caps both together. Only the test overrides the name.
+slice=${BOX_BROWSER_SLICE:-box-browser}
 
 fail() {
 	printf 'agent-browser: %s\n' "$1" >&2
@@ -38,7 +40,7 @@ case $command in
 close | quit | exit) [[ $close_all == false ]] || fail 'close --all is not supported; close the named session instead' ;;
 esac
 
-runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/box-browser
+runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$slice
 (
 	umask 077
 	mkdir -p -- "$runtime"
@@ -49,84 +51,132 @@ oom_count() {
 	awk '$1 == "oom_kill" {print $2}' "$cg/memory.events"
 }
 
-in_slice() {
-	[[ $1 =~ ^[0-9]+$ ]] && grep -Fq "0::$group/" "/proc/$1/cgroup" 2>/dev/null
+in_group() {
+	[[ $2 =~ ^[0-9]+$ ]] && grep -Fq "0::$1/" "/proc/$2/cgroup" 2>/dev/null
+}
+
+read_slot() {
+	owner='' owner_pid=''
+	[[ -f $runtime/session-$1 ]] || return 0
+	{
+		IFS= read -r owner || true
+		IFS= read -r owner_pid || true
+	} <"$runtime/session-$1"
+}
+
+# Start a slice and check its limit. Sets group and cg.
+open_slice() {
+	local max swap
+	systemctl --user start "$1"
+	group=$(systemctl --user show "$1" --property=ControlGroup --value)
+	[[ -n $group ]] || fail 'could not locate the browser cgroup'
+	cg=/sys/fs/cgroup$group
+	read -r max <"$cg/memory.max"
+	read -r swap <"$cg/memory.swap.max"
+	[[ $max =~ ^[0-9]+$ && $max -le $2 && $swap == 0 ]] || fail 'browser memory limit is missing; not starting Chrome'
+}
+
+# Lock this session's slot on fd 8, or else a free one. Holding fd 9, so two
+# commands cannot claim the same slot.
+claim_slot() {
+	local n
+	for n in 1 2; do
+		read_slot "$n"
+		[[ $owner == "$key" ]] || continue
+		exec 8>"$runtime/lock-$n"
+		flock -n 8 || return 1
+		slot=$n
+		return 0
+	done
+	for n in 1 2; do
+		exec 8>"$runtime/lock-$n"
+		flock -n 8 || continue
+		open_slice "$slice-$n.slice" 2147483648
+		read_slot "$n"
+		if grep -qx 'populated 0' "$cg/cgroup.events" || ! in_group "$group" "$owner_pid" || (($(oom_count) > 0)); then
+			# Free, or left behind by a daemon that crashed or ran out of memory.
+			systemctl --user stop "$slice-$n.slice"
+			slot=$n
+			return 0
+		fi
+		exec 8>&-
+	done
+	return 1
 }
 
 deadline=$((SECONDS + 30))
 while :; do
 	remaining=$((deadline - SECONDS))
 	if ((remaining <= 0)) || ! flock -w "$remaining" 9; then
-		fail 'browser busy after 30s; wait for the active session to close'
+		fail 'browser busy after 30s; wait for an active session to close'
 	fi
 
-	# Re-read after acquiring the lock: another command can stop the slice
-	# while this one is waiting to take the slot.
-	systemctl --user start "$slice"
-	group=$(systemctl --user show "$slice" --property=ControlGroup --value)
-	[[ -n $group ]] || fail 'could not locate the browser cgroup'
-	cg=/sys/fs/cgroup$group
-	read -r cap <"$cg/memory.max"
-	read -r swap <"$cg/memory.swap.max"
-	[[ $cap =~ ^[0-9]+$ && $cap -le 1073741824 && $swap == 0 ]] || fail 'browser memory limit is missing; not starting Chrome'
-
-	info=$("$browser" "${selector[@]}" --json session info 9>&-)
+	info=$("$browser" "${selector[@]}" --json session info 8>&- 9>&-)
 	key=$(jq -ce 'select(.success) | .data | [.namespace // "", .session]' <<<"$info")
+	name=$(jq -r '.data.session' <<<"$info")
 	pid=$(jq -r '.data.pid // empty' <<<"$info")
 	# doctor starts an independent probe browser rather than using this session.
 	if [[ $command == doctor ]]; then
 		key=doctor
 		pid=
 	fi
-	owner='' owner_pid=''
-	if [[ -f $runtime/session ]]; then
-		{
-			IFS= read -r owner || true
-			IFS= read -r owner_pid || true
-		} <"$runtime/session"
+
+	open_slice "$slice.slice" 4294967296
+	root=$group
+	if ! claim_slot; then
+		exec 8>&-
+		flock -u 9
+		sleep 0.2
+		continue
 	fi
+	# Re-read under the slot lock: another command can stop this slice while
+	# this one is waiting.
+	open_slice "$slice-$slot.slice" 2147483648
+	read_slot "$slot"
 	if (($(oom_count) > 0)); then
 		# A browser can hit the limit even when no command is in flight.
-		systemctl --user stop "$slice"
+		systemctl --user stop "$slice-$slot.slice"
+		rm -f -- "$runtime/session-$slot"
 		[[ $owner != "$key" ]] || fail 'browser ran out of memory; no automatic retry'
+		exec 8>&-
 		flock -u 9
 		continue
 	fi
-	empty=false
-	if grep -qx 'populated 0' "$cg/cgroup.events"; then
-		empty=true
-	elif ! in_slice "$owner_pid"; then
+	if ! grep -qx 'populated 0' "$cg/cgroup.events" && ! in_group "$group" "$owner_pid"; then
 		# The daemon can crash while its Chrome children remain in the slice.
-		systemctl --user stop "$slice"
+		systemctl --user stop "$slice-$slot.slice"
+		exec 8>&-
 		flock -u 9
 		continue
 	fi
 	if [[ -n $pid ]]; then
-		if [[ -r /proc/$pid/cgroup ]] && ! in_slice "$pid"; then
+		if [[ -r /proc/$pid/cgroup ]] && ! in_group "$root" "$pid"; then
 			fail 'this session is already running outside the memory limit; close it before using the shim'
 		fi
 	elif [[ $command == close || $command == quit || $command == exit ]]; then
 		exit 0
 	fi
 
-	if [[ $empty == true || $owner == "$key" ]]; then
-		printf '%s\n' "$key" >"$runtime/session"
-		status=0
-		# Headless Chrome otherwise uses the session bus to move itself into
-		# an uncapped desktop scope. Keep the real bus for systemd-run itself.
-		/usr/bin/systemd-run --user --scope --quiet --slice="$slice" -- \
-			env DBUS_SESSION_BUS_ADDRESS=unix:path=/dev/null \
-			"$browser" "$@" --idle-timeout 3m 9>&- || status=$?
-		if (($(oom_count) > 0)); then
-			# A renderer-only kill can leave the daemon alive. Free the slot
-			# only after all remaining browser processes have been stopped.
-			systemctl --user stop "$slice"
-			fail 'browser ran out of memory; no automatic retry'
-		fi
-		pid=$("$browser" "${selector[@]}" --json session info 9>&- | jq -r '.data.pid // empty') || pid=
-		printf '%s\n%s\n' "$key" "$pid" >"$runtime/session"
-		exit "$status"
-	fi
+	printf '%s\n' "$key" >"$runtime/session-$slot"
 	flock -u 9
-	sleep 0.2
+	# An OpenPencil editor must stay open while agents draw through its server,
+	# and those calls do not count as browser activity.
+	idle=3m
+	[[ $name != openpencil ]] || idle=30m
+	status=0
+	# Headless Chrome otherwise uses the session bus to move itself into
+	# an uncapped desktop scope. Keep the real bus for systemd-run itself.
+	/usr/bin/systemd-run --user --scope --quiet --slice="$slice-$slot.slice" -- \
+		env DBUS_SESSION_BUS_ADDRESS=unix:path=/dev/null \
+		"$browser" "$@" --idle-timeout "$idle" 8>&- 9>&- || status=$?
+	if (($(oom_count) > 0)); then
+		# A renderer-only kill can leave the daemon alive. Free the slot
+		# only after all remaining browser processes have been stopped.
+		systemctl --user stop "$slice-$slot.slice"
+		rm -f -- "$runtime/session-$slot"
+		fail 'browser ran out of memory; no automatic retry'
+	fi
+	pid=$("$browser" "${selector[@]}" --json session info 8>&- 9>&- | jq -r '.data.pid // empty') || pid=
+	printf '%s\n%s\n' "$key" "$pid" >"$runtime/session-$slot"
+	exit "$status"
 done
