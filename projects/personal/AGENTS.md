@@ -11,4 +11,4 @@
 
 ## Design
 
-- Real design files use OpenPencil. Shared documents live on the self-hosted server at `https://openpencil.tifan.me` (tailnet only). From `box`, draw through its MCP server; read `~/projects/personal/box/apps/openpencil/README.md` first. `.fig` files that exist only on the MacBook use the desktop app and `openpencil-mcp`, so hand that work to a session there. Cloud sandboxes cannot reach the server.
+- Real design files use OpenPencil at `https://openpencil.tifan.me`. Draw through its MCP server, with the document open in a browser as `~/projects/personal/box/apps/openpencil/README.md` shows.
