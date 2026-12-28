@@ -2,6 +2,9 @@
 #MISE description="Render templates, lint shell and JSON, verify task references, and dry-run chezmoi apply"
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit
+# Git hooks export GIT_DIR and friends, which would point the tests' fixture repos at this one.
+# shellcheck disable=SC2046 # one variable name per word
+unset $(git rev-parse --local-env-vars)
 
 failed=0
 step() {
