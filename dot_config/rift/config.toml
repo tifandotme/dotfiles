@@ -74,7 +74,6 @@ app_rules = [
   { app_id = "com.superlogical.rex", workspace = "5_terminal" },
   { app_id = "com.apple.Terminal", workspace = "5_terminal" },
   { app_id = "md.obsidian", workspace = "6_notes" },
-  { app_id = "net.dannote.open-pencil", workspace = "7_aux" },
   { app_id = "com.mojang.minecraft", workspace = "0_misc" },
   { app_id = "com.mojang.minecraftlauncher", workspace = "0_misc" },
   { title_substring = "Minecraft", workspace = "0_misc" },

@@ -42,15 +42,13 @@
     "thread.toggleOutline": null,
     "thread.toggleSidebar": null
   },
-  {{/* Obsidian, WhatsApp and X are remote servers in the Amp account, served from box (apps/mcp-gateway). */ -}}
-  {{ if eq .chezmoi.os "darwin" -}}
+  {{/* Obsidian, WhatsApp and X are remote servers in the Amp account. OpenPencil is here because only this machine reaches it over Tailscale. */ -}}
   "amp.mcpServers": {
     "openpencil": {
-      "command": "{{ .chezmoi.homeDir }}/.local/share/mise/shims/node",
-      "args": ["{{ .chezmoi.homeDir }}/.local/share/bun/bin/openpencil-mcp"]
+      "url": "https://openpencil.tifan.me/mcp",
+      "headers": { "Authorization": "Bearer ${OPENPENCIL_TOKEN}" }
     }
   },
-  {{ end -}}
   "amp.workspaces": [
     {
       "path": "/Users/tifan/projects/personal/box",

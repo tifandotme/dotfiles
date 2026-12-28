@@ -94,7 +94,7 @@ A browser that opens a connector URL directly gets `{"error":{"code":-32000,"mes
 Remote connectors belong to the Claude and Amp accounts. They are not managed in chezmoi. These files declare the local servers that remain:
 
 - Claude Code (`claude` and `claude-hadl` profiles): only `fff`, in `run_after_06_configure-mcp-servers.sh.tmpl`.
-- Amp on the Mac: only `openpencil`, in `amp.mcpServers` of `dot_config/private_amp/private_settings.json.tmpl`.
+- Amp on the Mac and box: only `openpencil`, a tailnet URL with `OPENPENCIL_TOKEN` from `~/.secrets`, in `amp.mcpServers` of `dot_config/private_amp/private_settings.json.tmpl`.
 - Claude Desktop: no local servers. It uses the account's connectors.
 
 Limits:
