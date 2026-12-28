@@ -1,3 +1,11 @@
 {{- /* The shared file ends with its Worktrees list; the bullet below continues it. */ -}}
 {{ includeTemplate "dot_agents/AGENTS.shared.md.tmpl" . | trim }}
 - `create_thread`'s `worktree` option and the picker's New Worktree button use plain `git worktree add`, with no copy-on-write. Create the worktree with `git twig new` first and pass it as `working_directory` when disk savings matter.
+
+## macOS work
+
+- Run macOS work on Tifan's MacBook: directly, or from `box` over SSH.
+- Start a Mac satellite only when the MacBook cannot do the job, and only after Tifan says yes. Say why and estimate the running time. A project doc that names a cloud Mac does not count as permission.
+- If the MacBook is off or asleep, ask Tifan. Do not fall back to a satellite.
+- Ask before taking over the MacBook's pointer or keyboard.
+- Stop an approved satellite as soon as its checks finish.
