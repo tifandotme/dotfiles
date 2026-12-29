@@ -1,0 +1,6 @@
+# Applies to repos without their own .github/arbitre.yaml, on top of the default profile.
+rules:
+  missing-version-comment: error # "# v7.0.1" after each pinned SHA
+  mutable-runner-label: error # numbered runner images, not ubuntu-latest
+  template-injection:
+    pedantic: true # pass every expression to scripts through env
