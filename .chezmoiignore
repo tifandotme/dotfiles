@@ -38,6 +38,7 @@ Library/LaunchAgents/**
 .agent-browser
 .config/rift
 .config/ghostty
+.config/hex
 .config/rex
 .local/bin/rex
 .config/infat
