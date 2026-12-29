@@ -56,13 +56,14 @@ In a Vite+ repo, replace the `mise` and test steps with these:
 
 ## Every workflow
 
-- **Actions**: pin each outside action to a full commit SHA with its version in a comment. Get both from the latest release: `gh release view -R <owner/repo> --json tagName`, then `gh api repos/<owner/repo>/commits/<tag> --jq .sha`.
-- **Runner**: a numbered Ubuntu image, the same one the other repos use.
-- **Limits**: set `permissions` to the least the jobs need, `timeout-minutes` on every job, and `concurrency`. PR checks cancel older runs. Anything that deploys or writes uses `cancel-in-progress: false`.
+`arbitre` enforces pinning, permissions, timeouts, and script inputs. These rules cover what it cannot check:
+
+- **Actions**: get the SHA and version from the latest release: `gh release view -R <owner/repo> --json tagName`, then `gh api repos/<owner/repo>/commits/<tag> --jq .sha`.
+- **Runner**: the same Ubuntu image the other repos use.
+- **Concurrency**: PR checks cancel older runs. Anything that deploys or writes uses `cancel-in-progress: false`.
 - **Checks**: run the same command people run locally, so CI and local results match. Install from the frozen lockfile.
 - **Versions**: read them from the file that owns them (`.node-version`, `package.json`, `mise.toml`, `versions.env`).
 - **Paths**: in a repo with several parts, filter by `paths`, and include the workflow file itself.
-- **Inputs**: pass `inputs`, `github.head_ref`, and other outside text to scripts through `env`.
 - **Comments**: one or two lines, only for a reason the YAML cannot show.
 - **Reuse**: move steps shared by several workflows to `.github/actions/<name>/action.yml`.
 
