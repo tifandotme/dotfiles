@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@<sha> # <version>
+        with:
+          persist-credentials: false
 
       # Installs mise and the tools pinned in mise.toml
       - uses: jdx/mise-action@<sha> # <version>
@@ -76,4 +78,4 @@ In a Vite+ repo, replace the `mise` and test steps with these:
 - Production starts by hand with `workflow_dispatch`, from `master`. When the tool can show a plan, offer `plan` and `apply`, and default to `plan`.
 - After a deploy, check the live service, such as the version it reports. A successful deploy command is not proof.
 
-Done when `actionlint -ignore 'label "ubuntu-26.04" is unknown'` passes (1.7.12 predates that image), every `uses:` line has a full SHA (local `./` actions excepted), and the workflow has run once on GitHub. When running it would deploy or write, ask first.
+Done when `arbitre` reports nothing and the workflow has run once on GitHub. When running it would deploy or write, ask first.
