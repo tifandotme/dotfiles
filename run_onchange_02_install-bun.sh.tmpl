@@ -76,6 +76,12 @@ if command -v bun &>/dev/null; then
 	# --json request to avoid the mess below: https://github.com/oven-sh/bun/issues/26222
 	installed_packages=$(bun pm ls -g 2>/dev/null | grep -E '^├──|^└──' | sed -E 's/^[├└]── //' | while read -r pkg; do normalize_bun_pkg "$pkg"; done | sort || true)
 
+	# Bun fails to relink agent-browser (EEXIST) unless its links are in Bun's own relative form.
+	# agent-browser breaks that by repointing the link at its native binary on first run.
+	if [[ -f $BUN_INSTALL/install/global/node_modules/agent-browser/bin/agent-browser.js ]]; then
+		ln -sfn ../install/global/node_modules/agent-browser/bin/agent-browser.js "$BUN_INSTALL/bin/agent-browser"
+	fi
+
 	for pkg in "${desired_bun_packages[@]}"; do
 		if is_versioned_bun_pkg "$pkg"; then
 			echo "Installing bun global package: $pkg"
