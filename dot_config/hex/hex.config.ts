@@ -8,6 +8,9 @@ const PROMPT =
 
 const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
 
+// One notification per limit, not one per dictation.
+let limitNotified = false
+
 type VocabularyEntry = { term: string; sounds_like?: string[] }
 
 export default defineHexConfig({
@@ -48,7 +51,23 @@ export default defineHexConfig({
               CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
             },
           },
-        )
+        ).catch(async (error) => {
+          // Claude prints the limit and its reset time on stdout. Hex pastes the dictation when this throws.
+          if (!limitNotified && /limit/i.test(error.stdout)) {
+            limitNotified = true
+            await run("/usr/bin/osascript", [
+              "-e",
+              "on run argv",
+              "-e",
+              'display notification (item 1 of argv) with title "Hex is pasting without correction"',
+              "-e",
+              "end run",
+              error.stdout.trim(),
+            ]).catch(console.warn)
+          }
+          throw error
+        })
+        limitNotified = false
         // Haiku sometimes answers the dictation. A correction reuses its words; an answer does not.
         // shortcut: misses answers that mostly repeat the dictation, upgrade if those show up in history.
         const corrected = words(stdout)

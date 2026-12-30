@@ -1,11 +1,17 @@
 import { expect, mock, test } from "bun:test"
 
 let reply = ""
+let failed = false
+const notifications: string[] = []
 mock.module("@hex/commands", () => ({ defineHexConfig: (config: unknown) => config }))
 mock.module("node:child_process", () => ({
-  execFile: (file: string, _args: string[], ...rest: unknown[]) => {
-    const done = rest.at(-1) as (error: null, result: { stdout: string }) => void
+  execFile: (file: string, args: string[], ...rest: unknown[]) => {
+    const done = rest.at(-1) as (error: Error | null, result?: { stdout: string }) => void
     const vocabulary = { entries: [{ term: "Renovate", sounds_like: ["rena faith"] }] }
+    if (file.endsWith("/osascript")) notifications.push(args.at(-1) ?? "")
+    if (failed && file.endsWith("/claude")) {
+      return done(Object.assign(new Error("Command failed"), { stdout: reply }))
+    }
     done(null, { stdout: file.endsWith("/hex") ? JSON.stringify(vocabulary) : reply })
   },
 }))
@@ -30,4 +36,28 @@ test.each([
 ])("%s", async (_name, dictated, claude, pasted) => {
   reply = claude
   expect(await config.transformations["claude-correct"].transform(dictated)).toBe(pasted)
+})
+
+test("notifies once per usage limit", async () => {
+  const { transform } = config.transformations["claude-correct"]
+  const limit = "You've hit your 5-hour limit · resets 11pm (Asia/Jakarta)"
+
+  failed = true
+  reply = "Not logged in · Please run /login\n"
+  await expect(transform("Hello there")).rejects.toThrow()
+  expect(notifications).toEqual([])
+
+  reply = `${limit}\n`
+  await expect(transform("Hello there")).rejects.toThrow()
+  await expect(transform("Hello there")).rejects.toThrow()
+  expect(notifications).toEqual([limit])
+
+  failed = false
+  reply = "Hello there."
+  expect(await transform("Hello there")).toBe("Hello there.")
+
+  failed = true
+  reply = `${limit}\n`
+  await expect(transform("Hello there")).rejects.toThrow()
+  expect(notifications).toEqual([limit, limit])
 })
