@@ -30,16 +30,35 @@ New projects run on Vite+ (`vp`) and Node. Bun is the package manager everywhere
 
    ```bash
    vp env pin lts --target node-version
-   printf '[install]\nlinker = "isolated"\nglobalStore = true\n' > bunfig.toml
-   rm -rf node_modules && vp install
    ```
 
-   Keep `bunfig.toml` isolated with the global store. Change it only for a known incompatibility, with the reason in a comment above the changed line:
+   Bun takes its install settings (isolated linker, global store) from `~/.config/.bunfig.toml`. Add a project `bunfig.toml` only for an incompatibility, holding the changed line under its comment. Copy the pair that matches:
 
-   - Expo or React Native needs a flat `node_modules`: `linker = "hoisted"` (as in `hadl-labs/haul`).
-   - tsc resolves two copies of one `@types` package: `globalStore = false` (as in `hadl-labs/core-service`).
+   ```toml
+   [install]
+   # Expo and React Native need a flat node_modules.
+   linker = "hoisted"
+   ```
 
-   With the global store, every project shares one copy of each package. A tool that patches files inside `node_modules` patches them for every project; give such a tool its own store (`globalStore = false`) and say why in the comment.
+   ```toml
+   [install]
+   # Turbopack does not follow links into a store outside the project.
+   globalStore = false
+   ```
+
+   ```toml
+   [install]
+   # tsc resolves conflicting copies of one @types package from the global store.
+   globalStore = false
+   ```
+
+   ```toml
+   [install]
+   # <tool> patches files in node_modules, which would change them for every project.
+   globalStore = false
+   ```
+
+   For any other incompatibility, write one comment line naming the tool and what fails.
 
    Replace the generated `fmt: {}` in `vite.config.ts` with the format settings `tifandotme/tifan.me` uses, then run `vp check --fix`. Add `ignorePatterns` for generated files.
 
@@ -60,7 +79,7 @@ New projects run on Vite+ (`vp`) and Node. Bun is the package manager everywhere
    - `vp install` from a clean `node_modules` passes.
    - The project's own checks pass, as its `package.json` scripts define them: `vp run ready` in a monorepo; otherwise `vp check`, `vp test` when the template ships tests, and `vp run build` (a library builds with `vp pack`, an app with `tsc && vp build`).
    - `jq -r .devEngines.packageManager.name package.json` prints `bun`.
-   - `.node-version`, `bunfig.toml`, and `AGENTS.md` exist.
+   - `.node-version` and `AGENTS.md` exist.
 
 ## Running code
 
