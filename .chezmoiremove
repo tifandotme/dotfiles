@@ -71,3 +71,4 @@ Library/LaunchAgents/com.tifan.aerospace.plist
 .config/sketchybar/plugins/aerospace.sh
 .config/sketchybar/plugins/aerospace_mode.sh
 .config/sketchybar/plugins/icons.sh
+.agents/skills/pm
