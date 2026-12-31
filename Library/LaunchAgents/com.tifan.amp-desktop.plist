@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>Label</key>
+    <string>com.tifan.amp-desktop</string>
+    <key>ProgramArguments</key>
+    <array>
+      <!-- Amp opens no window when started as a login item, so start it like a normal launch.
+           Reported to the Amp team (bug_7z4jtizqv7jvf8a0jy8tos2xn); remove this agent once fixed. -->
+      <string>/usr/bin/open</string>
+      <string>-a</string>
+      <string>Amp</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+  </dict>
+</plist>
