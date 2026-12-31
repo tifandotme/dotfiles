@@ -2,6 +2,10 @@
 {{ includeTemplate "dot_agents/AGENTS.shared.md.tmpl" . | trim }}
 - `create_thread`'s `worktree` option and the picker's New Worktree button use plain `git worktree add`, with no copy-on-write. Create the worktree with `git twig new` first and pass it as `working_directory` when disk savings matter.
 
+## Dev servers
+
+- On `box`, share dev servers with Tailscale as "Remote and headless work" describes, even where Amp's instructions call for a portal. Use an Amp portal (`onamp.dev`) only when Tifan asks for one or the viewer cannot join the tailnet.
+
 ## macOS work
 
 - Run macOS work on Tifan's MacBook: directly, or from `box` over SSH.
