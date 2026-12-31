@@ -10,7 +10,7 @@ This file holds Tifan's decisions. For commands, settings, limits, and prices, r
 | Existing Next.js site                 | Next.js                                       | Vercel                |
 | Long-running process or heavy compute | `hono`, from [js-projects.md](js-projects.md) | A server, not Workers |
 
-Keep each framework with its host. Moving an existing site to another framework or host is its own project: propose it and wait for approval.
+Keep each framework with its host. Moving an existing site to another framework or host is its own project: propose it and wait for approval. Before you switch DNS, compare response headers, redirects, and outgoing API calls on both hosts, because each host adds its own defaults.
 
 Before you commit to a host, compare the site's server work and commercial use with the plan's current terms: [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [Vercel Hobby](https://vercel.com/docs/plans/hobby) and its [terms](https://vercel.com/legal/terms).
 
