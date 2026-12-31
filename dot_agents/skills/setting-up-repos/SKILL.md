@@ -1,6 +1,6 @@
 ---
 name: setting-up-repos
-description: Sets up repos and GitHub Actions the way Tifan does. Use when creating a repo or project in any language, or when adding or editing a workflow, CI, or Renovate config.
+description: Sets up repos and GitHub Actions the way Tifan does. Use when creating a repo or project in any language, when adding or editing a workflow, CI, or Renovate config, or when choosing a website's framework, host, or deploys.
 ---
 
 # Setting up repos
@@ -9,6 +9,7 @@ Read the file for your task:
 
 - Any workflow or composite action, new or edited: [github-actions.md](github-actions.md).
 - A JavaScript or TypeScript project, even a single script: read [js-projects.md](js-projects.md) before you create any file, then follow the steps below.
+- A website, or its framework, host, previews, or deploys: read [websites.md](websites.md) too, before you pick a template.
 
 In an existing repo, its own `AGENTS.md` and workflows win over this skill. Apply the rules to the lines you touch, and report other mismatches instead of fixing them.
 

@@ -76,7 +76,8 @@ In a Vite+ repo, replace the `mise` and test steps with these:
 ## Deploys
 
 - Staging may deploy on push to `master`.
-- Production starts by hand with `workflow_dispatch`, from `master`. When the tool can show a plan, offer `plan` and `apply`, and default to `plan`.
+- Websites on Cloudflare or Vercel deploy when you merge, through the host instead of a workflow: [websites.md](websites.md).
+- Other production deploys start by hand with `workflow_dispatch`, from `master`. When the tool can show a plan, offer `plan` and `apply`, and default to `plan`.
 - After a deploy, check the live service, such as the version it reports. A successful deploy command is not proof.
 
 Done when `arbitre` reports nothing and the workflow has run once on GitHub. When running it would deploy or write, ask first.

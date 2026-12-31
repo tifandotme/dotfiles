@@ -1,5 +1,7 @@
 # JavaScript and TypeScript projects
 
+This file holds Tifan's decisions. For commands and options, use `vp <command> --help` and the linked official docs.
+
 New projects run on Vite+ (`vp`) and Node. Bun is the package manager everywhere, and the runtime only for HTTP servers (Hono).
 
 ## Steps
@@ -8,79 +10,28 @@ New projects run on Vite+ (`vp`) and Node. Bun is the package manager everywhere
 
    | Need                                 | Template                              |
    | ------------------------------------ | ------------------------------------- |
-   | Web app                              | `vite:application`                    |
+   | Website                              | see [websites.md](websites.md)        |
+   | Browser-only app, no server or SEO   | `vite:application`                    |
    | Publishable package                  | `vite:library`                        |
    | Several apps or packages in one repo | `vite:monorepo`                       |
    | A framework the user names           | its shorthand from `vp create --list` |
    | HTTP server                          | `hono` with its Bun template          |
 
-2. **Scaffold** non-interactively:
+2. **Scaffold** with [`vp create`](https://viteplus.dev/guide/create): non-interactive, Bun as package manager, agent instructions in `AGENTS.md`, no editor files, and a Git repo. Leave the generated `package.json` settings and the Vite+ block in `AGENTS.md` as they are; add project notes outside that block.
 
-   ```bash
-   # Builtin templates (vite:*) take --directory
-   vp create vite:application --directory <dir> --no-interactive --package-manager bun --agent amp --no-editor --git
+3. **Pin Node** to the latest LTS in `.node-version`, with [`vp env pin`](https://viteplus.dev/guide/env).
 
-   # Third-party templates take the directory after --, in the template's own options
-   vp create hono --no-interactive --package-manager bun --agent amp --no-editor --git -- <dir> --template bun --pm bun --install
-   ```
+4. **Copy the format settings** (`fmt`) from `vite.config.ts` in `tifandotme/tifan.me`, with `ignorePatterns` for this project's generated files. Then run `vp check --fix`.
 
-   `--package-manager bun` writes `devEngines.packageManager` into `package.json`; leave `package.json` as generated. `--agent amp` writes the Vite+ block into `AGENTS.md`; keep that block intact and add project notes outside its `VITE PLUS` markers.
+5. **Verify.** Done when a clean `vp install` passes, and so do the project's own check, test, and build scripts.
 
-3. **Finish the repo files**, in `<dir>`:
+## Bun install settings
 
-   ```bash
-   vp env pin lts --target node-version
-   ```
+The global `~/.config/.bunfig.toml` sets the isolated linker and the global store. Add a project [`bunfig.toml`](https://bun.com/docs/runtime/bunfig) only when a tool breaks with them. Change only the setting that breaks, under a comment that names the tool and what fails. Known cases:
 
-   Bun takes its install settings (isolated linker, global store) from `~/.config/.bunfig.toml`. Add a project `bunfig.toml` only for an incompatibility, holding the changed line under its comment. Copy the pair that matches:
-
-   ```toml
-   [install]
-   # Expo and React Native need a flat node_modules.
-   linker = "hoisted"
-   ```
-
-   ```toml
-   [install]
-   # Turbopack does not follow links into a store outside the project.
-   globalStore = false
-   ```
-
-   ```toml
-   [install]
-   # tsc resolves conflicting copies of one @types package from the global store.
-   globalStore = false
-   ```
-
-   ```toml
-   [install]
-   # <tool> patches files in node_modules, which would change them for every project.
-   globalStore = false
-   ```
-
-   For any other incompatibility, write one comment line naming the tool and what fails.
-
-   Replace the generated `fmt: {}` in `vite.config.ts` with the format settings `tifandotme/tifan.me` uses, then run `vp check --fix`. Add `ignorePatterns` for generated files.
-
-   ```ts
-   fmt: {
-     semi: false,
-     useTabs: false,
-     tabWidth: 2,
-     printWidth: 100,
-     sortImports: {
-       newlinesBetween: true,
-     },
-   },
-   ```
-
-4. **Verify.** Done when all of these hold in `<dir>`:
-
-   - `vp install` from a clean `node_modules` passes.
-   - The project's own checks pass, as its `package.json` scripts define them: `vp run ready` in a monorepo; otherwise `vp check`, `vp test` when the template ships tests, and `vp run build` (a library builds with `vp pack`, an app with `tsc && vp build`).
-   - `jq -r .devEngines.packageManager.name package.json` prints `bun`.
-   - `.node-version` and `AGENTS.md` exist.
+- **Expo and React Native** need a flat `node_modules`: use the hoisted linker.
+- **Turbopack**, tools that patch files in `node_modules`, and `tsc` when it finds conflicting copies of one `@types` package: turn the global store off.
 
 ## Running code
 
-Run scripts with `vpx <file>` on Node. Run a Hono server's entry with Bun (`bun run --hot src/index.ts`), as its template sets up.
+Run scripts on Node with `vpx <file>`. Run a Hono server with Bun, as its template sets up.
