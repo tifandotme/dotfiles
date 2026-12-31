@@ -1,5 +1,5 @@
-Ship this thread's changes to `tifandotme/tifan.me`.
+Ship this thread's changes through a pull request, so I can check the preview before it goes live.
 
-1. Commit only this thread's changes and rebase onto `origin/master`. Run `vp check`, `vp test run`, and `vp run build` before publishing.
-2. Push directly to `origin/master` without force unless I asked for a PR. A push to `master` triggers GitHub CI and a Vercel production deployment; a PR branch gets a Vercel preview.
-3. Report the shipped commit, CI result, and Vercel deployment status and URL. Leave manual deploys, promotions, and rollbacks to me.
+- If this thread has uncommitted or unpushed changes, commit only those on a feature branch (never master), push, and open a PR or update the open one. Wait for checks and the Cloudflare preview, give me the preview link, and stop. Do not merge.
+- If there is nothing new to push and the PR is open with passing checks, squash merge it, then check that tifan.me serves the change.
+- If a PR adds a file in migrations/, apply it to D1 before merging, after asking me.
