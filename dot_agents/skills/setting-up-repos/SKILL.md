@@ -10,6 +10,7 @@ Read the file for your task:
 - Any workflow or composite action, new or edited: [github-actions.md](github-actions.md).
 - A JavaScript or TypeScript project, even a single script: read [js-projects.md](js-projects.md) before you create any file, then follow the steps below.
 - A website, or its framework, host, previews, or deploys: read [websites.md](websites.md) too, before you pick a template.
+- A repo's Ship prompt, or a change to its deploy or PR flow: load the `setting-up-ship-prompts` skill.
 
 In an existing repo, its own `AGENTS.md` and workflows win over this skill. Apply the rules to the lines you touch, and report other mismatches instead of fixing them.
 
