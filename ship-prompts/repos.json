@@ -16,6 +16,11 @@
       "file": "ship-prompts/tifan.me.md"
     },
     {
+      "repo": "tifandotme/pounce",
+      "project": "tifan/pounce",
+      "file": "ship-prompts/pounce.md"
+    },
+    {
       "repo": "tifandotme/resume",
       "project": "tifan/resume",
       "file": "ship-prompts/resume.md"
