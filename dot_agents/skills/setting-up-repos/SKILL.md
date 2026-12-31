@@ -20,7 +20,7 @@ In an existing repo, its own `AGENTS.md` and workflows win over this skill. Appl
 2. **Write `AGENTS.md`**: what the repo is for, its commands, and the reasons a reader cannot find in the code.
 3. **Expose commands as `mise` tasks** in `.mise/tasks/<name>`, with a `#MISE description=` header. A JS project keeps its `package.json` scripts instead.
 4. **Pin tool versions** once, in the file that owns them: `mise.toml`, `.node-version`, `package.json`, or `versions.env`.
-5. **Add CI** when the repo has a check or test command. Follow [github-actions.md](github-actions.md).
+5. **Add CI** when the repo has a check or test command. Follow [github-actions.md](github-actions.md). For a site on Cloudflare, Workers Builds is the CI: follow [websites.md](websites.md) instead.
 6. **Add `.github/renovate.json`** when the repo pins anything, including actions:
 
    ```json

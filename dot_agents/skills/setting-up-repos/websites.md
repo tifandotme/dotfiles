@@ -18,7 +18,9 @@ Before you commit to a host, compare the site's server work and commercial use w
 
 On both hosts, **the preview is where you look, and merging is the go-live button.**
 
-- The host's own Git integration builds and deploys: [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) or [Vercel for Git](https://vercel.com/docs/git). GitHub Actions only runs checks.
+- The host's own Git integration builds and deploys: [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) or [Vercel for Git](https://vercel.com/docs/git).
+- On Cloudflare, set Workers Builds to run the checks and tests for previews and production. The site then gets no GitHub Actions workflow, because a second run only spends Actions minutes. Code outside the site keeps its own workflow.
+- On Vercel, GitHub Actions only runs checks.
 - Every pull request gets a preview that search engines do not index and that cannot write to production data.
 - Merging to `master` deploys production. The host runs the repo's checks and tests first, so a failure stops the deploy.
 - Apply a database migration before you merge the code that needs it.
@@ -30,6 +32,7 @@ A site that cannot meet these rules deploys by hand, as [github-actions.md](gith
 
 Start from the [TanStack Start guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/) and find other topics in the [Workers docs index](https://developers.cloudflare.com/workers/llms.txt). `tifandotme/tifan.me` is a working example; its `AGENTS.md` explains the choices.
 
+- Before you create a Worker or move a domain to one, read [cloudflare-launch.md](cloudflare-launch.md) for the order that works.
 - Configure the Worker in the repo, not the dashboard, so the two cannot conflict on the next deploy.
 - Serve production only from the real domain, not from `workers.dev`.
 - Prerender pages and generate images during the build. Server code is for what must be dynamic.
