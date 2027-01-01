@@ -31,6 +31,6 @@ In an existing repo, its own `AGENTS.md` and workflows win over this skill. Appl
    }
    ```
 
-   List only the managers the repo uses. The runner in `tifandotme/renovate` finds every `tifandotme` repo that has this file, so the repo needs no Renovate workflow or token. The shared preset already sets the npm release age and action pinning; add a rule only for what differs.
+   List only the managers the repo uses. The runner in `tifandotme/renovate` finds every `tifandotme` repo that has this file, so the repo needs no Renovate workflow or token. The shared preset already sets the npm release age, action pinning and weekly lockfile maintenance; add a rule only for what differs.
 
 Done when the check command passes locally, the first CI run on `master` is green, and `bunx --package renovate renovate-config-validator` passes. Skip the parts that do not apply, and say which.
