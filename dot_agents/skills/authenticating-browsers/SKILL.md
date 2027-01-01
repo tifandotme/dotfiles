@@ -24,6 +24,8 @@ When the page is signed out, no login is found, or a captcha or approval appears
 
 Keep cookies and state files out of logs, screenshots, and artifact directories. A signed-in session does not authorize changes to the site's data.
 
+On `box`, copy a login only for a site your task names, and never for banking, email, or Google accounts.
+
 ## Drive Helium for Agents from Box over SSH
 
 For the cases listed at the top, run commands through

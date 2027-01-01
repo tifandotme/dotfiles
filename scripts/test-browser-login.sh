@@ -25,6 +25,18 @@ got=$(run https://a.example/page | jq -c '[[.cookies[].name], [.origins[].origin
 	echo "wrong export: $got" >&2
 	exit 1
 }
+# A subdomain gets the parent's dot cookie, not the parent's host-only one.
+got=$(run https://www.a.example/ | jq -c '[.cookies[].name]')
+[[ $got == '["dot"]' ]] || {
+	echo "wrong subdomain export: $got" >&2
+	exit 1
+}
+for good in 'https://a.example/@user' 'https://a.example/s?q=a+b,c' 'https://a.example/a:b;c!d*e'; do
+	run "$good" >/dev/null || {
+		echo "rejected: $good" >&2
+		exit 1
+	}
+done
 for bad in 'http://a.example' "https://a.example/'\$(id)" 'https://a.example/x y'; do
 	if run "$bad" >/dev/null 2>&1; then
 		echo "accepted: $bad" >&2

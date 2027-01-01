@@ -16,7 +16,7 @@ fail() {
 
 url=${usage_url:?Give the HTTPS URL}
 # The URL reaches a remote shell, so it may hold no quotes, spaces or substitutions.
-pattern='^https://([A-Za-z0-9.-]+)(:[0-9]+)?(/[A-Za-z0-9._~/%?=&#-]*)?$'
+pattern='^https://([A-Za-z0-9.-]+)(:[0-9]+)?(/[A-Za-z0-9._~/%?=&#@:,+!*;-]*)?$'
 [[ $url =~ $pattern ]] || fail "Not a plain HTTPS URL: $url"
 host=${BASH_REMATCH[1]}
 origin=https://$host${BASH_REMATCH[2]}
@@ -44,7 +44,7 @@ export_login() {
 	agent-browser --session "login-export-$$" --cdp "$cdp" state save "$tmp/full.json" >&2
 	agent-browser --session "login-export-$$" close >&2
 	jq -e --arg host "$host" --arg origin "$origin" '{
-		cookies: [.cookies[] | select(.domain == $host or .domain == ("." + $host))],
+		cookies: [.cookies[] | select(.domain as $d | $d == $host or (($d | startswith(".")) and ("." + $host | endswith($d))))],
 		origins: [.origins[] | select(.origin == $origin)]
 	} | select((.cookies | length) > 0 or (.origins | length) > 0)' "$tmp/full.json" ||
 		fail "No login for $host in Helium for Agents. Run again with --sign-in."
