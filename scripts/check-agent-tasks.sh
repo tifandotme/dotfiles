@@ -57,6 +57,15 @@ assert_launch Darwin personal macbook macbook-amp-personal "$fake_home/projects/
 assert_launch Darwin work macbook-work macbook-amp-work "$fake_home/projects/work" "$fake_home/projects/work" "$fake_home/projects/work"
 assert_launch Linux personal box box-amp-personal "$fake_home/projects/personal" "$fake_home/projects/personal" "$fake_home/.local/share/chezmoi"
 assert_launch Linux work box-work box-amp-work "$fake_home/projects/work" "$fake_home/projects/work" "$fake_home/projects/work"
+# Only the box personal runner gets a virtual desktop; on macOS the flag shares the real screen.
+for target in 'Linux personal yes' 'Linux work no' 'Darwin personal no' 'Darwin work no'; do
+	read -r os profile expected <<<"$target"
+	: >"$capture"
+	TEST_UNAME=$os TEST_TMUX_CAPTURE=$capture HOME=$fake_home PATH="$fake_bin:$PATH" usage_profile=$profile bash "$task" >/dev/null
+	actual=no
+	! grep -qF -- '--desktop' "$capture" || actual=yes
+	[[ $actual == "$expected" ]]
+done
 printf 'Amp launch selection passed for macOS and Box profiles.\n'
 
 assert_stop() {

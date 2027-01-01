@@ -36,9 +36,12 @@ if tmux has-session -t "=$session" 2>/dev/null; then
 	printf '%s is already running (attach with: tmux attach -t %s)\n' "$session" "$session"
 	exit 0
 fi
+# --desktop gives box threads a private virtual screen. On macOS it would share the real display.
+desktop=
+[[ $runner != box ]] || desktop=' --desktop'
 # shellcheck disable=SC2016
-printf -v launch 'while :; do mise exec -- amp --no-tui --remote-control-portals --runner-id=%q --no-serve-cwd --discover-dirs=%q --dir=%q; status=$?; printf "Amp exited (%%s); restarting in 5 seconds\n" "$status"; sleep 5; done' \
-	"$runner" "$discover_dir" "$serve_dir"
+printf -v launch 'while :; do mise exec -- amp --no-tui --remote-control-portals%s --runner-id=%q --no-serve-cwd --discover-dirs=%q --dir=%q; status=$?; printf "Amp exited (%%s); restarting in 5 seconds\n" "$status"; sleep 5; done' \
+	"$desktop" "$runner" "$discover_dir" "$serve_dir"
 # Refresh inherited mise selection in the launch directory, including when leaving Hadl.
 # shellcheck disable=SC2016
 printf -v launch 'exec bash -c %q' 'mise_env=$(mise hook-env -s bash) && eval "$mise_env" && '"$launch"

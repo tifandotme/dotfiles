@@ -24,6 +24,8 @@ When the page is signed out, no login is found, or a captcha or approval appears
 
 Keep cookies and state files out of logs, screenshots, and artifact directories. A signed-in session does not authorize changes to the site's data.
 
+When a site blocks the headless browser (a challenge, a 403, or a block page), close it and reopen the same session headed: `agent-browser --session NAME --headed --restore open URL`. `browser:login` reports success on a blocked page, so check what loaded. On `box`, headed needs `$DISPLAY`, which only threads on the `box` runner have. If the block remains, stop and report it.
+
 On `box`, copy a login only for a site your task names, and never for banking, email, or Google accounts.
 
 ## Drive Helium for Agents from Box over SSH

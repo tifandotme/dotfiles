@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+# chezmoi:template:left-delimiter="# {{" right-delimiter="}}"
+# {{ if eq .chezmoi.hostname "box" -}}
+# The virtual screen that `amp --no-tui --desktop` gives the box runner, for headed browsers.
+set -Eeuo pipefail
+
+sudo apt-get install -y labwc wlr-randr xwayland
+# {{ end -}}
