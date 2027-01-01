@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+#MISE description="Copy a site's login from Helium for Agents on the Mac into a headless session"
+#MISE dir="{{cwd}}"
+#MISE quiet=true
+#USAGE arg "<url>" help="HTTPS page to open, such as https://windmill.hadl.ai/"
+#USAGE arg "[session]" help="Headless session to load; default: one per worktree and site"
+#USAGE flag "--sign-in" help="Open the page in Helium for Agents for the user to sign in"
+#USAGE flag "--export" help="Print the site's login as JSON (used over SSH)"
+set -Eeuo pipefail
+umask 077
+
+fail() {
+	printf '%s\n' "$1" >&2
+	exit 1
+}
+
+url=${usage_url:?Give the HTTPS URL}
+# The URL reaches a remote shell, so it may hold no quotes, spaces or substitutions.
+pattern='^https://([A-Za-z0-9.-]+)(:[0-9]+)?(/[A-Za-z0-9._~/%?=&#-]*)?$'
+[[ $url =~ $pattern ]] || fail "Not a plain HTTPS URL: $url"
+host=${BASH_REMATCH[1]}
+origin=https://$host${BASH_REMATCH[2]}
+cdp=http://127.0.0.1:9222
+
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+
+on_mac() {
+	ssh -n -o BatchMode=yes -o ConnectTimeout=10 macbook "zsh -lc 'mise run -q browser:login $1 \"$url\"'" ||
+		fail "The Mac step failed. If the Mac is asleep, wake it and retry."
+}
+
+start_helium() {
+	curl -fs --max-time 1 "$cdp/json/version" >/dev/null || mise run --quiet helium:run >&2
+}
+
+# Prints only this site's cookies and storage. The full export never leaves the Mac.
+export_login() {
+	if [[ $(uname -s) != Darwin ]]; then
+		on_mac --export
+		return
+	fi
+	start_helium
+	agent-browser --session "login-export-$$" --cdp "$cdp" state save "$tmp/full.json" >&2
+	agent-browser --session "login-export-$$" close >&2
+	jq -e --arg host "$host" --arg origin "$origin" '{
+		cookies: [.cookies[] | select(.domain == $host or .domain == ("." + $host))],
+		origins: [.origins[] | select(.origin == $origin)]
+	} | select((.cookies | length) > 0 or (.origins | length) > 0)' "$tmp/full.json" ||
+		fail "No login for $host in Helium for Agents. Run again with --sign-in."
+}
+
+if [[ ${usage_sign_in:-} == true ]]; then
+	if [[ $(uname -s) != Darwin ]]; then
+		on_mac --sign-in
+		exit
+	fi
+	start_helium
+	agent-browser --session "login-handoff-$$" --cdp "$cdp" tab new "$url" >&2
+	agent-browser --session "login-handoff-$$" close >&2
+	/usr/bin/open "$HOME/Applications/Helium for Agents.app"
+	printf 'Opened %s in Helium for Agents. After the user signs in, run again without --sign-in.\n' "$url"
+elif [[ ${usage_export:-} == true ]]; then
+	export_login
+else
+	session=${usage_session:-$(agent-browser session id --scope worktree --prefix "$host")}
+	export_login >"$tmp/login.json"
+	# --restore keeps the login when an idle browser closes.
+	agent-browser --session "$session" --restore state load "$tmp/login.json" >&2
+	agent-browser --session "$session" --restore open "$url" >&2
+	printf 'Session: %s\n' "$session"
+fi
