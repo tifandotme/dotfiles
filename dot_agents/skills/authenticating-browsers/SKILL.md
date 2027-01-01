@@ -10,6 +10,8 @@ browser commands. Use its task-scoped sessions and snapshot workflow.
 
 Use a headless session of your own, in the Chrome that `agent-browser install` downloads. Drive Helium for Agents (visible, CDP port 9222) only to hand the user a sign-in, captcha, or approval, to copy a login, when the user asks, or when the task needs their live signed-in session.
 
+**Never automate X or Reddit while signed in**, because the user's accounts could be banned. This covers copied logins, saved sessions, and driving Helium for Agents on those sites.
+
 ## Get a login
 
 Logins live in Helium for Agents on the Mac. Copy one site's into your headless session with the same command on Mac and Box:

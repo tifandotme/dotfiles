@@ -22,6 +22,10 @@ host=${BASH_REMATCH[1]}
 origin=https://$host${BASH_REMATCH[2]}
 cdp=http://127.0.0.1:9222
 
+# Automating a signed-in X or Reddit account risks a ban.
+blocked='(^|\.)(x|twitter|reddit)\.com\.?$'
+[[ ! $(tr '[:upper:]' '[:lower:]' <<<"$host") =~ $blocked ]] || fail "No automated logins for X or Reddit: $host"
+
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 

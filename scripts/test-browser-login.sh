@@ -43,6 +43,12 @@ for bad in 'http://a.example' "https://a.example/'\$(id)" 'https://a.example/x y
 		exit 1
 	fi
 done
+for banned in https://x.com https://twitter.com/a https://www.reddit.com https://old.Reddit.com https://reddit.com.; do
+	if out=$(run "$banned" 2>&1) || [[ $out != *'No automated logins'* ]]; then
+		echo "not refused: $banned" >&2
+		exit 1
+	fi
+done
 if run https://c.example >/dev/null 2>&1; then
 	echo "exported a site with no login" >&2
 	exit 1
