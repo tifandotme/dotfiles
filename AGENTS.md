@@ -76,6 +76,7 @@ macos-only-value
 - This repository is the chezmoi source for the macOS machine and the Ubuntu VPS `box`.
 - Edit managed configuration through chezmoi source files under this repo, then run `chezmoi apply` or `chezmoi apply --dry-run` as appropriate.
 - Do not create runtime symlinks to source files. Let chezmoi manage target files.
+- After you change this repo, always commit, push, and sync both machines (the main Mac and `box`).
 - Before editing a nested area, read the nearest scoped `AGENTS.md`; it overrides or extends this root guidance.
 - When adding, renaming, or converting a managed file to `.tmpl`, check the Neovim IDE setup: filetype detection in `dot_config/nvim/init.lua`, formatting in `dot_config/nvim/lua/formatting.lua`, and language servers in `dot_config/nvim/lua/lsp.lua`. Verify the source filename gets the intended filetype and that tools can handle its template directives.
 - `dot_agents/AGENTS.shared.md.tmpl` is included in the guidance for Amp (`dot_config/private_amp/AGENTS.md.tmpl`) and Claude (`dot_agents/CLAUDE.shared.md.tmpl`). Keep it harness-neutral. Put guidance that names one harness's tools or features (for example Amp's `create_thread` or the runner's New Worktree button) in that harness's own file, not in the shared file.
