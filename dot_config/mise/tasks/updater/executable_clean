@@ -5,6 +5,7 @@
 #MISE quiet=true
 #USAGE flag "--apply" help="Clean all eligible worktrees and allowlisted caches"
 #USAGE flag "--audit" help="Audit storage; remove nothing"
+#USAGE flag "--browsers" help="Only old agent-browser Chrome downloads"
 #USAGE flag "--check" help="Check free space only; exit 3 when low"
 #USAGE flag "--worktree <path>" help="Restrict worktree candidates to this path; caches remain in scope"
 set -Eeuo pipefail
@@ -13,6 +14,7 @@ args=()
 [ "${usage_apply:-}" = true ] && args+=(--apply)
 [ "${usage_audit:-}" = true ] && args+=(--audit)
 [ "${usage_check:-}" = true ] && args+=(--check)
+[ "${usage_browsers:-}" = true ] && args+=(--browsers)
 [ -n "${usage_worktree:-}" ] && args+=(--worktree "$usage_worktree")
 
 exec bun "$HOME/.agents/skills/cleaning-up-storage/scripts/cleanup.ts" ${args[@]+"${args[@]}"}

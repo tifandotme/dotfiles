@@ -24,7 +24,7 @@ for (let i = 0; i < args.length; i++) {
   const arg = args[i];
   if (arg === "--worktree" && args[i + 1] && !args[i + 1]!.startsWith("-")) {
     selected = realpathSync(args[++i]!);
-  } else if (!["--apply", "--audit", "--check", "--help"].includes(arg!)) {
+  } else if (!["--apply", "--audit", "--browsers", "--check", "--help"].includes(arg!)) {
     throw new Error(`Unknown or incomplete argument: ${arg}. Use --help.`);
   }
 }
@@ -33,6 +33,7 @@ if (args.length === 0 || args.includes("--help")) {
   updater:clean --audit            Audit; remove nothing
   updater:clean --check            Free-space check only (exit 3 when low)
   updater:clean --apply            Clean eligible worktrees and safe caches
+  updater:clean --browsers --apply Only old agent-browser Chrome downloads
   updater:clean --apply --worktree PATH
                                   Restrict worktrees, not cache cleanup
 XDG_PROJECTS_DIR narrows repository discovery. Current repository is included.
@@ -347,6 +348,43 @@ function worktrees(repo: string): Worktree[] {
   for (const tree of trees) tree.primary = trees[0]!.path;
   return trees;
 }
+const browsers = join(home, ".agent-browser/browsers");
+const oldChromes = (existsSync(browsers) ? readdirSync(browsers) : [])
+  // A killed download leaves a folder without Chrome; it must not count as the highest version.
+  .filter(
+    (name) =>
+      name.startsWith("chrome-") &&
+      ["chrome", "Google Chrome for Testing.app"].some((bin) => existsSync(join(browsers, name, bin))),
+  )
+  // Numeric: 159.0.8154.112 is newer than .59, although agent-browser itself sorts them as text.
+  .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
+  .slice(0, -1)
+  .map((name) => join(browsers, name));
+function auditChromes(scan: ReturnType<typeof activity>) {
+  heading("OLD AGENT-BROWSER CHROME (highest version is kept)");
+  for (const path of oldChromes) {
+    const reason = processReason(path, scan);
+    row(reason ? "keep" : "eligible", size(path), path, reason || "superseded");
+  }
+}
+function removeChromes() {
+  for (const path of oldChromes) {
+    const reason = processReason(path, activity());
+    if (reason) {
+      row("keep", undefined, path, reason);
+      continue;
+    }
+    rmSync(path, { recursive: true, force: true });
+    row("removed", undefined, path, "superseded Chrome");
+    reportSpace("After Chrome");
+  }
+}
+if (args.includes("--browsers")) {
+  auditChromes(activity());
+  if (apply) removeChromes();
+  process.exit(0);
+}
+
 const repos = new Map<string, string>();
 function addRepo(path: string) {
   const common = git(path, "rev-parse", "--path-format=absolute", "--git-common-dir");
@@ -591,23 +629,7 @@ for (const spec of cacheSpecs) {
   );
   if (!reason) caches.push({ spec, path, bytes: Math.max(bytes, 0) });
 }
-heading("OLD AGENT-BROWSER CHROME (highest version is kept)");
-const browsers = join(home, ".agent-browser/browsers");
-const oldChromes = (existsSync(browsers) ? readdirSync(browsers) : [])
-  // A killed download leaves a folder without Chrome; it must not count as the highest version.
-  .filter(
-    (name) =>
-      name.startsWith("chrome-") &&
-      ["chrome", "Google Chrome for Testing.app"].some((bin) => existsSync(join(browsers, name, bin))),
-  )
-  // Numeric: 159.0.8154.112 is newer than .59, although agent-browser itself sorts them as text.
-  .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
-  .slice(0, -1)
-  .map((name) => join(browsers, name));
-for (const path of oldChromes) {
-  const reason = processReason(path, scan);
-  row(reason ? "keep" : "eligible", size(path), path, reason || "superseded");
-}
+auditChromes(scan);
 heading("DOCKER (report only; unique size, not Docker's reclaimable column)");
 const docker = run("docker", ["system", "df", "-v", "--format", "{{json .}}"], cwd, 60000);
 try {
@@ -751,16 +773,7 @@ if (apply) {
     } else row("cleaned", cache.bytes, cache.path, "cache emptied");
     reportSpace("After cache");
   }
-  for (const path of oldChromes) {
-    const reason = processReason(path, activity());
-    if (reason) {
-      row("keep", undefined, path, reason);
-      continue;
-    }
-    rmSync(path, { recursive: true, force: true });
-    row("removed", undefined, path, "superseded Chrome");
-    reportSpace("After Chrome");
-  }
+  removeChromes();
 } else console.log("Audit only. Nothing removed. Use --apply to clean all eligible items.");
 diskSummary("After");
 const freed = space().free - startFree;

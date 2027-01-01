@@ -294,6 +294,11 @@ try {
   command(["--apply"]);
   assert.ok(!existsSync(oldChrome), "superseded Chrome should be removed");
   assert.ok(existsSync(newChrome), "highest version must survive, despite sorting first as text");
+  put(join(oldChrome, "chrome"));
+  put(join(cache, "download"));
+  command(["--browsers", "--apply"]);
+  assert.ok(!existsSync(oldChrome), "--browsers must remove superseded Chrome");
+  assert.ok(existsSync(cache), "--browsers must leave caches alone");
   put(join(cache, "download"));
   rmSync(cache, { recursive: true });
   const documents = join(home, "Documents");

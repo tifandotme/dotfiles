@@ -109,4 +109,7 @@ if command -v bun &>/dev/null; then
 	fi
 	agent-browser install --with-deps
 	# {{- end }}
+	# {{ if eq .chezmoi.os "darwin" -}}
+	agent-browser install
+	# {{- end }}
 fi
