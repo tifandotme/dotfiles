@@ -23,9 +23,7 @@
 
 ## Storage
 
-- Before large builds, pulls, or installs, run `mise run updater:clean --check`. Exit 3 means below the free-space target. On low space or `ENOSPC`, load `cleaning-up-storage` and run `mise run updater:clean --apply`.
-- Standing authorization covers only strictly eligible inactive merged worktrees, allowlisted safe caches, and superseded agent-browser Chrome downloads through `mise run updater:clean --apply`, without another approval. `--audit` removes nothing. Higher-priority and project-specific restrictions still apply; do not bypass the helper's keep decisions, stop processes, or unregister runner paths to reclaim space.
-- Verify the host, filesystem, and actual free space. If eligible cleanup leaves insufficient headroom, report it without broadening cleanup.
+- Before large builds, pulls, or installs, run `mise run updater:clean --check`. Exit 3 means below the free-space target: load `cleaning-up-storage`.
 
 ## Writing and documentation
 
@@ -43,8 +41,7 @@
 
 ## Browser, web, and cloud tools
 
-- Browser use: load `agent-browser` first. For websites, use a task-scoped session with its managed headless browser, and close that session when the work ends or fails. Use `agent-browser doctor` for launch failures. For Electron, follow the project `AGENTS.md` and its project-specific CDP port.
-- Authenticated browsing: follow `authenticating-browsers` when a site needs sign-in, a captcha, or an approval from the user, and when diagnosing Chrome's sandbox on Box. Never automate X or Reddit while signed in. Keep cookies and login state out of logs and review artifacts.
+- Browser use: close your session when the work ends or fails. Never automate X or Reddit while signed in. For Electron, follow the project `AGENTS.md` and its project-specific CDP port.
 {{ if eq .chezmoi.os "darwin" -}}
 - Native desktop apps and OS dialogs: use `agent-desktop`. For Electron app content, follow the project's `agent-browser` workflow above. Before using `agent-desktop`, run `agent-desktop skills get desktop` and `agent-desktop skills get platform`.
 - Android UI checks: drive the phone with `agent-device`, pinned to a version in unattended runs. The first snapshot installs a helper APK that may need one confirmation tap. Connect over wireless ADB (`adb devices -l`, then `adb mdns services`); if discovery fails, ask for the IP and port from the phone's Wireless debugging screen. If ADB still cannot connect, ask the user to start the ADB server from Ghostty, which works on this Mac.
@@ -54,10 +51,10 @@
 ## Remote and headless work
 
 - Before desktop-dependent tasks, identify the execution host and available capabilities. `box` is headless Linux; the viewing device may be elsewhere, even when executing on macOS.
-- On `box` (check `hostname`), end any reply that produced an artifact under `$HOME/projects` (HTML, report, screenshot) with its link: `https://box.javanese-pound.ts.net:8443/` plus the URL-encoded path relative to `$HOME/projects`. Tailnet-only; viewers need Tailscale. For files outside that tree, or on any other host, use an attachment. For public sharing, load `sharing-public-files`.
+- On `box` (check `hostname`), end any reply that produced an artifact under `$HOME/projects` (HTML, report, screenshot) with its link: `https://box.javanese-pound.ts.net:8443/` plus the URL-encoded path relative to `$HOME/projects`. Tailnet-only; viewers need Tailscale. For files outside that tree, or on any other host, use an attachment.
 - To show a dev server that runs on `box`, bind it to `127.0.0.1` and share it on the tailnet with `sudo -n tailscale serve --bg --yes --https=<port> <port>`, on a port that `tailscale serve status` and `ss -ltn` show as free. The link is `https://box.javanese-pound.ts.net:<port>/`. If the server rejects that hostname, allow it through the environment; for Vite, set `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=box.javanese-pound.ts.net`. The share survives reboots, so when you stop the server, also run `sudo -n tailscale serve --https=<port> off`.
 - For other remote handoffs, deliver reachable URLs or attachments, not executor-local paths or `localhost`. If unavailable, give exact SSH forwarding or file-transfer commands for the viewing device.
-- For watchers, dev servers, and background shells, use task-owned Rex panes when inside Rex (load its skill); otherwise use harness-supported long-running processes. Match the pane's shell. Report temporary previews' URLs, access requirements, lifetime, and stop commands.
+- For watchers, dev servers, and background shells, use task-owned Rex panes when inside Rex; otherwise use harness-supported long-running processes. Match the pane's shell. Report temporary previews' URLs, access requirements, lifetime, and stop commands.
 - Verify artifact URLs, assets, and interactions using the browser workflow above. Distinguish server checks from confirmed device access; request a device check only when troubleshooting access.
 - Use documented device-code or remote OAuth flows; loopback callbacks target the execution host. Keep credentials out of artifacts and URLs. Replace desktop-only `open` commands, clipboard writes, and notifications with conversation content or links. Finish headless checks, then hand off native-app, simulator, desktop-session, or hardware checks to a capable machine.
 
