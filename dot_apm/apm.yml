@@ -8,7 +8,7 @@ dependencies:
     - DietrichGebert/ponytail/skills/ponytail-debt#c01848810e995f356b91dfcf5d1d24fa8c5dda67 # main
     - DietrichGebert/ponytail/skills/ponytail-review#c01848810e995f356b91dfcf5d1d24fa8c5dda67 # main
     - blader/humanizer/skills/humanizer#4440bf266fc1958ed52729e830c0c9139f6dbfc3 # main
-    - cursor/plugins/cursor-team-kit/skills/thermo-nuclear-code-quality-review#6806285baa693aa11896f68bdb1b9d12d54ff779 # main
+    - cursor/plugins/cursor-team-kit/skills/thermo-nuclear-code-quality-review#a5edb84a705ff364f9892d4489bde657e4a99cfe # main
     - emilkowalski/skills/skills/animate-expo#f5ea3bc7340940483154e298c5c30905bad43b94 # main
     - emilkowalski/skills/skills/break-ui#f5ea3bc7340940483154e298c5c30905bad43b94 # main
     - emilkowalski/skills/skills/emil-design-eng#f5ea3bc7340940483154e298c5c30905bad43b94 # main
