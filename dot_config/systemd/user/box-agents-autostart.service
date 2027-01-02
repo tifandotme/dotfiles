@@ -7,7 +7,7 @@ Type=oneshot
 OOMPolicy=continue
 # Shared by both runners and all their threads. The box repo's AGENTS.md ("Memory budget")
 # plans containers around this value, so change both together.
-MemoryMax=6G
+MemoryMax=7G
 # run_onchange_after_11_enable-box-swap.sh.tmpl adds the swap file.
 MemorySwapMax=2G
 Environment="PATH=%h/.local/bin:/home/linuxbrew/.linuxbrew/bin:/usr/local/bin:/usr/bin:/bin"
