@@ -387,6 +387,7 @@ style_miniclue_next_key()
 
 local rex_preview = require("rex_preview")
 rex_preview.setup({
+  pane = not is_box,
   dark = function()
     return is_dark
   end,

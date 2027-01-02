@@ -66,4 +66,19 @@ function M.close(id)
   end
 end
 
+-- `rex open` leaves its localhost forward behind, so close the one to this port.
+function M.unforward(port)
+  local bin = rex()
+  if not bin then
+    return
+  end
+  local res = vim.system({ bin, "forward", "ls", "--json" }, { text = true }):wait(3000)
+  local ok, data = pcall(vim.json.decode, res.stdout or "")
+  for _, forward in ipairs(ok and type(data) == "table" and data.forwards or {}) do
+    if forward.connect == "127.0.0.1:" .. port then
+      vim.system({ bin, "forward", "close", "-s", forward.session_id, forward.block_id }):wait(3000)
+    end
+  end
+end
+
 return M

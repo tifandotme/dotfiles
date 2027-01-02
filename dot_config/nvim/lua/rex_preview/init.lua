@@ -4,12 +4,15 @@
 -- token. Buffer text, cursor line and color scheme go to the page over
 -- kitehost's SSE stream, and state.json holds the latest copy for page loads.
 -- Inside Rex the page opens in Terminal Browser in a new split that keeps
--- focus here; elsewhere it opens with vim.ui.open.
+-- focus here. With pane = false, `rex open` shows it in the browser of the
+-- Rex app's machine. Outside Rex it opens with vim.ui.open.
 local pane = require("rex_preview.pane")
 
 local M = {}
 
 local defaults = {
+  -- false over a slow link: pane frames are images, a local browser scrolls itself.
+  pane = true,
   split = "right", -- right | left | below | above
   -- Percent of the split the preview takes; nil = Rex's even split. Rex.app's
   -- Autobalance splits setting overrides any other value and says so.
@@ -126,8 +129,23 @@ end
 
 local function show()
   local s = assert(session)
-  local cmd = vim.deepcopy(config.browser)
+  local cmd = vim.deepcopy(config.pane and config.browser or { "rex", "open" })
   local exe = vim.fn.exepath(cmd[1])
+  if pane.available() and exe ~= "" and not config.pane then
+    vim.system(
+      { exe, cmd[2], s.url },
+      { text = true },
+      vim.schedule_wrap(function(res)
+        if res.code ~= 0 then
+          notify(
+            ("rex open failed: %s; URL %s"):format(vim.trim(res.stderr), s.url),
+            vim.log.levels.ERROR
+          )
+        end
+      end)
+    )
+    return
+  end
   if not pane.available() or exe == "" then
     local _, err = vim.ui.open(s.url)
     if err then
@@ -166,6 +184,9 @@ function M.close()
   s.timer:close()
   if s.pane then
     pane.close(s.pane)
+  end
+  if not config.pane and pane.available() then
+    pane.unforward(s.server.port)
   end
   pcall(require("kitehost.server").stop, s.server)
   vim.fn.delete(s.dir, "rf")

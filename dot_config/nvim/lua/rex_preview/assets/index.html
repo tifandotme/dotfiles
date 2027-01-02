@@ -155,6 +155,12 @@
         if (res.ok) apply(await res.json());
       }
 
+      // The pane has no back button, and leaving this page loses the token.
+      out.addEventListener("click", (e) => {
+        const link = e.target.closest("a");
+        if (link && !link.getAttribute("href")?.startsWith("#")) e.preventDefault();
+      });
+
       const events = new EventSource(withToken("/__live/events"));
       events.addEventListener("state", (e) => apply(JSON.parse(e.data)));
       events.addEventListener("cursor", (e) => {
