@@ -7,62 +7,62 @@ dependencies:
     - DietrichGebert/ponytail/skills/ponytail-audit#c01848810e995f356b91dfcf5d1d24fa8c5dda67 # main
     - DietrichGebert/ponytail/skills/ponytail-debt#c01848810e995f356b91dfcf5d1d24fa8c5dda67 # main
     - DietrichGebert/ponytail/skills/ponytail-review#c01848810e995f356b91dfcf5d1d24fa8c5dda67 # main
-    - blader/humanizer/skills/humanizer#772ddef05eaca885ea74a24eb3ff56c96a200a3b # main
-    - cursor/plugins/cursor-team-kit/skills/thermo-nuclear-code-quality-review#3f7f415a493a0d5d42c8a178469f0146e8e7f6a1 # main
-    - emilkowalski/skills/skills/animate-expo#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
-    - emilkowalski/skills/skills/break-ui#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
-    - emilkowalski/skills/skills/emil-design-eng#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
-    - emilkowalski/skills/skills/gestures#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
-    - emilkowalski/skills/skills/improve-animations#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
-    - emilkowalski/skills/skills/mobile-native#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
+    - blader/humanizer/skills/humanizer#4440bf266fc1958ed52729e830c0c9139f6dbfc3 # main
+    - cursor/plugins/cursor-team-kit/skills/thermo-nuclear-code-quality-review#6806285baa693aa11896f68bdb1b9d12d54ff779 # main
+    - emilkowalski/skills/skills/animate-expo#f5ea3bc7340940483154e298c5c30905bad43b94 # main
+    - emilkowalski/skills/skills/break-ui#f5ea3bc7340940483154e298c5c30905bad43b94 # main
+    - emilkowalski/skills/skills/emil-design-eng#f5ea3bc7340940483154e298c5c30905bad43b94 # main
+    - emilkowalski/skills/skills/gestures#f5ea3bc7340940483154e298c5c30905bad43b94 # main
+    - emilkowalski/skills/skills/improve-animations#f5ea3bc7340940483154e298c5c30905bad43b94 # main
+    - emilkowalski/skills/skills/mobile-native#f5ea3bc7340940483154e298c5c30905bad43b94 # main
     - github/gh-stack/skills/gh-stack#80b6d6e910cc1b7eaa26b961d7721ade21084fed # main
-    - jakubkrehel/skills/skills/afk#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
-    - jakubkrehel/skills/skills/better-accessibility#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
-    - jakubkrehel/skills/skills/better-colors#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
-    - jakubkrehel/skills/skills/better-interface#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
-    - jakubkrehel/skills/skills/better-layout#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
-    - jakubkrehel/skills/skills/better-motion#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
-    - jakubkrehel/skills/skills/better-typography#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
-    - jakubkrehel/skills/skills/better-ui#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
-    - jakubkrehel/skills/skills/better-writing#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
-    - jakubkrehel/skills/skills/explain-interface#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
-    - jakubkrehel/skills/skills/interface-review#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
-    - jakubkrehel/skills/skills/state-machine#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
-    - jakubkrehel/skills/skills/variant#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
-    - jakubkrehel/skills/skills/viewport-audit#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
+    - jakubkrehel/skills/skills/afk#e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c # main
+    - jakubkrehel/skills/skills/better-accessibility#e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c # main
+    - jakubkrehel/skills/skills/better-colors#e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c # main
+    - jakubkrehel/skills/skills/better-interface#e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c # main
+    - jakubkrehel/skills/skills/better-layout#e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c # main
+    - jakubkrehel/skills/skills/better-motion#e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c # main
+    - jakubkrehel/skills/skills/better-typography#e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c # main
+    - jakubkrehel/skills/skills/better-ui#e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c # main
+    - jakubkrehel/skills/skills/better-writing#e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c # main
+    - jakubkrehel/skills/skills/explain-interface#e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c # main
+    - jakubkrehel/skills/skills/interface-review#e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c # main
+    - jakubkrehel/skills/skills/state-machine#e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c # main
+    - jakubkrehel/skills/skills/variant#e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c # main
+    - jakubkrehel/skills/skills/viewport-audit#e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c # main
     - janestreet/agent_skills/socratic-tutor#45a7e47ad18b692e0df94df5619bc38b482f3d51 # master
-    - mattpocock/skills/skills/engineering/code-review#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/codebase-design#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/diagnosing-bugs#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/domain-modeling#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/grill-with-docs#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/implement-spec#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/improve-codebase-architecture#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/pr#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/prototype#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/research#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/retro#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/setup-matt-pocock-skills#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/tdd#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/to-spec#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/to-tickets#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/triage#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/engineering/wayfinder#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/productivity/grilling#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/productivity/handoff#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/productivity/teach#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/productivity/to-questionnaire#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
-    - mattpocock/skills/skills/productivity/writing-for-agents#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
+    - mattpocock/skills/skills/engineering/code-review#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/codebase-design#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/diagnosing-bugs#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/domain-modeling#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/grill-with-docs#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/implement-spec#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/improve-codebase-architecture#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/pr#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/prototype#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/research#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/retro#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/setup-matt-pocock-skills#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/tdd#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/to-spec#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/to-tickets#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/triage#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/engineering/wayfinder#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/productivity/grilling#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/productivity/handoff#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/productivity/teach#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/productivity/to-questionnaire#558baad362af1352fb24c7998d758ba15ed8d581 # main
+    - mattpocock/skills/skills/productivity/writing-for-agents#558baad362af1352fb24c7998d758ba15ed8d581 # main
     - obsidianmd/obsidian-skills/plugins/obsidian/skills/defuddle#43d0e1faa2c671b07264cfd5e2406d6f5745eba5 # main
     - obsidianmd/obsidian-skills/plugins/obsidian/skills/obsidian-bases#43d0e1faa2c671b07264cfd5e2406d6f5745eba5 # main
     - obsidianmd/obsidian-skills/plugins/obsidian/skills/obsidian-markdown#43d0e1faa2c671b07264cfd5e2406d6f5745eba5 # main
     - openai/skills/skills/.curated/define-goal#49f948faa9258a0c61caceaf225e179651397431 # main
-    - pbakaus/impeccable/.agents/skills/impeccable#6e7765487e0753ba4ac7fd9cd8af6b6086e7d78a # main
+    - pbakaus/impeccable/.agents/skills/impeccable#a4c486206b5f17c7aab885bc314046352c62877a # main
     - plannotator/effective-html/skills/big-pics-little-words#f285e00857e393b07c3f7bdfddc811161c36d1ec # main
     - reylosql/database-deslop/skills/database-deslop#d79d5ceb0a00e710ef14632f2f11011355267879 # main
     - s1dashu/ip-as-logo-skill#1799de747f2b4e8b66cf8d9ac1055c7b7f79c2b7 # main
     - softaworks/agent-toolkit/skills/writing-clearly-and-concisely#3027f20f3181758385a1bb8c022d4041dfb4de84 # main
-    - tifandotme/skills/accessing-hadl-dbs#3c4596d1e9e4ad04e4fa3da8d4c6debc5e171f32 # main
-    - tifandotme/skills/writing-in-my-voice#3c4596d1e9e4ad04e4fa3da8d4c6debc5e171f32 # main
-    - warpdotdev/common-skills/.agents/skills/skill-doctor#9b5c6382de5459fcb7aeb9a8de4aa9bb9a821e9d # main
+    - tifandotme/skills/accessing-hadl-dbs#5d2a93e9dc339731407f6525bb3e451ac4d60835 # main
+    - tifandotme/skills/writing-in-my-voice#5d2a93e9dc339731407f6525bb3e451ac4d60835 # main
+    - warpdotdev/common-skills/.agents/skills/skill-doctor#93b2f90e24e76dace6a7edcaeb6cd3d059b93f46 # main
     - wshobson/agents/plugins/shell-scripting/skills/bash-defensive-patterns#6bd882757248cbe78282d8625b61fec169bf3045 # main
