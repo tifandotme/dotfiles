@@ -1,16 +1,16 @@
 # First-time setup
 
-Do this once per repo, as the first commit of its first polish session. Skip each step that already holds.
+Do this once per repo, as the first commit of its first feedback session. Skip each step that already holds.
 
 1. **Find the site.** It is the folder whose `package.json` has the dev script, such as `site/`. When the repo has several sites, ask which one.
 2. **Find the Amp project** with `amp projects status`. When there is none, ask Tifan before you create it.
-3. **Pick the polish port and turn the widget on.** Start at 4391 and take the first port that is absent from all three: `ss -ltn`, `tailscale serve status`, and the allowed origins of the projects in `amp projects list`. Then call `manage_amp` with topic `projects`, operation `update-feedback-widget`:
+3. **Pick the feedback port and turn the widget on.** Start at 4391 and take the first port that is absent from all three: `ss -ltn`, `tailscale serve status`, and the allowed origins of the projects in `amp projects list`. Then call `manage_amp` with topic `projects`, operation `update-feedback-widget`:
 
    ```json
    {
      "project": "<project>",
      "enabled": true,
-     "add_origins": ["https://box.javanese-pound.ts.net:<polish port>"]
+     "add_origins": ["https://box.javanese-pound.ts.net:<feedback port>"]
    }
    ```
 

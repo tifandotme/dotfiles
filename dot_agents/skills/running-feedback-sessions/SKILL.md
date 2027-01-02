@@ -1,11 +1,11 @@
 ---
-name: polishing-sites
-description: Runs a polish session, where Tifan pins notes on a site's live dev page with Amp's feedback widget and each note becomes a commit. Use when asked to "polish the site", start a "polish session" or a "small changes batch", add Amp's feedback widget to a repo, or when a message opens with "Feedback on https://box.javanese-pound.ts.net". Load it before any general design or UI polish skill, because Tifan chooses what to change.
+name: running-feedback-sessions
+description: Runs a feedback session, where Tifan pins notes on a site's live dev page with Amp's feedback widget and each note becomes a commit. Use when asked to start a "feedback session", a "polish session" or a "small changes batch", to add Amp's feedback widget to a repo, or when a message opens with "Feedback on https://box.javanese-pound.ts.net".
 ---
 
-# Polishing sites
+# Running feedback sessions
 
-A **polish session** is one thread, one worktree, one branch, and one PR. Tifan pins notes on the dev page, you fix them, and he watches that page update.
+A **feedback session** is one thread, one worktree, one branch, and one PR. Tifan pins notes on the dev page, you fix them, and he watches that page update.
 
 A session runs on `box` and is shared through Tailscale. On another machine, ask him to start the thread on `box`.
 
@@ -17,22 +17,22 @@ amp projects feedback-widget get <project>       # its script tag and allowed or
 git grep -n 'ampcode.com/w/' origin/HEAD         # the tag in the code
 ```
 
-The repo is set up when the widget is on, an allowed origin starts with `https://box.javanese-pound.ts.net:`, and the code on the default branch loads that same script tag. That origin's port is the repo's **polish port**. Each repo has one, so each repo has one live session at a time, and sessions in different repos run side by side.
+The repo is set up when the widget is on, an allowed origin starts with `https://box.javanese-pound.ts.net:`, and the code on the default branch loads that same script tag. That origin's port is the repo's **feedback port**. Each repo has one, so each repo has one live session at a time, and sessions in different repos run side by side.
 
 If any part is missing, follow [`SETUP.md`](SETUP.md) inside the session you start below.
 
 ## Start a session
 
-The service is `polish-<repo>`, with dots as hyphens, such as `polish-tifan-me`.
+The service is `feedback-<repo>`, with dots as hyphens, such as `feedback-tifan-me`.
 
-1. **Free the port.** `amp orb service list | grep polish-<repo>` shows the live session, with its worktree after `home=`. Continue once its branch is merged and its worktree is clean; otherwise ask Tifan whether to replace it. Then run `amp orb service stop polish-<repo>` from that `home=` folder, the only place the command works.
+1. **Free the port.** `amp orb service list | grep feedback-<repo>` shows the live session, with its worktree after `home=`. Continue once its branch is merged and its worktree is clean; otherwise ask Tifan whether to replace it. Then run `amp orb service stop feedback-<repo>` from that `home=` folder, the only place the command works.
 2. **Create the worktree** with `git twig new`, on a new branch from a freshly fetched default branch, and install its dependencies.
-3. **Serve, then share**, from the folder that holds the site's `package.json`. The order matters: while the share is on, the service sees the port as taken and refuses to start. Use the repo's own dev command, bound to `127.0.0.1` on the polish port. For Vite+:
+3. **Serve, then share**, from the folder that holds the site's `package.json`. The order matters: while the share is on, the service sees the port as taken and refuses to start. Use the repo's own dev command, bound to `127.0.0.1` on the feedback port. For Vite+:
 
    ```sh
-   PORT=<polish port>; HOST=box.javanese-pound.ts.net
+   PORT=<feedback port>; HOST=box.javanese-pound.ts.net
    sudo -n tailscale serve --https=$PORT off
-   amp orb service start polish-<repo> --port $PORT \
+   amp orb service start feedback-<repo> --port $PORT \
      --command "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=$HOST vp run dev --host 127.0.0.1 --port $PORT --strictPort"
    curl -sf --retry 20 --retry-delay 2 --retry-all-errors -o /dev/null http://127.0.0.1:$PORT/
    sudo -n tailscale serve --bg --yes --https=$PORT $PORT
@@ -41,7 +41,7 @@ The service is `polish-<repo>`, with dots as hyphens, such as `polish-tifan-me`.
 
    The page is ready when the last command prints `ampcode.com/w/`.
 
-4. **Hand over** `https://box.javanese-pound.ts.net:<polish port>/?amp` and this thread's title. Tell him to send with the arrow beside **Send to New Orb** and pick this thread, because the main button starts an orb.
+4. **Hand over** `https://box.javanese-pound.ts.net:<feedback port>/?amp` and this thread's title. Tell him to send with the arrow beside **Send to New Orb** and pick this thread, because the main button starts an orb.
 
 ## Work the notes
 
