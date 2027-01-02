@@ -16,6 +16,7 @@ dependencies:
     - emilkowalski/skills/skills/improve-animations#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
     - emilkowalski/skills/skills/mobile-native#3ee2f065beba5b627beba0217d79d17b9c2a8423 # main
     - github/gh-stack/skills/gh-stack#80b6d6e910cc1b7eaa26b961d7721ade21084fed # main
+    - jakubkrehel/skills/skills/afk#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
     - jakubkrehel/skills/skills/better-accessibility#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
     - jakubkrehel/skills/skills/better-colors#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
     - jakubkrehel/skills/skills/better-interface#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
@@ -24,7 +25,10 @@ dependencies:
     - jakubkrehel/skills/skills/better-typography#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
     - jakubkrehel/skills/skills/better-ui#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
     - jakubkrehel/skills/skills/better-writing#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
+    - jakubkrehel/skills/skills/explain-interface#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
     - jakubkrehel/skills/skills/interface-review#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
+    - jakubkrehel/skills/skills/state-machine#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
+    - jakubkrehel/skills/skills/viewport-audit#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
     - janestreet/agent_skills/socratic-tutor#45a7e47ad18b692e0df94df5619bc38b482f3d51 # master
     - mattpocock/skills/skills/engineering/code-review#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
     - mattpocock/skills/skills/engineering/codebase-design#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
