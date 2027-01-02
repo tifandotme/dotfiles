@@ -26,7 +26,13 @@ If any part is missing, follow [`SETUP.md`](SETUP.md) inside the session you sta
 The service is `feedback-<repo>`, with dots as hyphens, such as `feedback-tifan-me`.
 
 1. **Free the port.** `amp orb service list | grep feedback-<repo>` shows the live session, with its worktree after `home=`. Continue once its branch is merged and its worktree is clean; otherwise ask Tifan whether to replace it. Then run `amp orb service stop feedback-<repo>` from that `home=` folder, the only place the command works.
-2. **Create the worktree** with `git twig new`, on a new branch from a freshly fetched default branch, and install its dependencies.
+2. **Pick the worktree.** The notes go into the branch that holds the work they are about:
+
+   - **This thread already has an unmerged branch for this site, or Tifan names an open PR:** use that branch in its existing worktree, so the notes land in the same PR. When another thread is working in that worktree, ask him to start the session from that thread. When the branch lacks the widget's script tag, merge the default branch in.
+   - **Otherwise,** including when the PR is already merged: run `git twig new` with a new branch from a freshly fetched default branch.
+
+   Install the site's dependencies.
+
 3. **Serve, then share**, from the folder that holds the site's `package.json`. The order matters: while the share is on, the service sees the port as taken and refuses to start. Use the repo's own dev command, bound to `127.0.0.1` on the feedback port. For Vite+:
 
    ```sh
@@ -59,7 +65,7 @@ The round is done when every note is committed, asked about, or offered its own 
 
 Update the branch from the default branch before you open the PR, and earlier when a note touches code that changed there. Rebase while the branch is unpushed; once it is pushed, merge the default branch in, which avoids a force-push.
 
-Open the PR when he presses Ship or asks for it. Leave the server up so he can keep checking; the next session stops it.
+Open the PR, or push to the one that is already open, when he presses Ship or asks for it. Leave the server up so he can keep checking; the next session stops it.
 
 ## When sending fails
 
