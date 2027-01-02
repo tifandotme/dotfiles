@@ -28,6 +28,7 @@ dependencies:
     - jakubkrehel/skills/skills/explain-interface#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
     - jakubkrehel/skills/skills/interface-review#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
     - jakubkrehel/skills/skills/state-machine#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
+    - jakubkrehel/skills/skills/variant#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
     - jakubkrehel/skills/skills/viewport-audit#0c1a63218beb7600046ab5e8b5bd6b6518468a36 # main
     - janestreet/agent_skills/socratic-tutor#45a7e47ad18b692e0df94df5619bc38b482f3d51 # master
     - mattpocock/skills/skills/engineering/code-review#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
